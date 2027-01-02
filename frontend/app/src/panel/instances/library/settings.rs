@@ -115,7 +115,7 @@ impl RootView {
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(entry.name().to_owned()),
             )
-            .child(Self::version_line(entry, cx).children(pack_meta(entry, cx)));
+            .child(Self::version_line(entry, cx).children(Self::pack_meta(entry, cx)));
         let dirty = editor.is_some_and(|editor| editor.read(cx).has_changes(cx));
         let head = h_flex()
             .flex_shrink_0()
@@ -139,7 +139,8 @@ impl RootView {
             FirstSection::Java => body.child(runtime).children(editor.cloned()),
         };
         Some(
-            body.children(loaders).child(files)
+            body.children(loaders)
+                .child(files)
                 .child(self.appearance_controls(entry, cover, cx)),
         )
     }
@@ -391,19 +392,4 @@ fn settings_title(editor: Option<Entity<MemoryEditor>>, cx: &App) -> Div {
                 .child(tr(cx, "instance-settings.title")),
         )
         .child(close)
-}
-
-fn pack_meta(entry: &Instance, cx: &App) -> Option<Div> {
-    use axlauncher_core::desktop::content_catalog::Provider;
-    let link = entry.pack_link()?;
-    let provider = crate::project_content::provider_label(Provider::from(link.project.platform()?));
-    let label = crate::i18n::interpolate(
-        tr(cx, "modpack-link.meta"),
-        &[("version", &link.version_label)],
-    );
-    Some(axlauncher_ui::list_meta(
-        Some(DesignIcon::Package.into()),
-        format!("{provider} · {label}"),
-        cx,
-    ))
 }

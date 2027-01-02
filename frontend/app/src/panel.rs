@@ -56,12 +56,6 @@ mod profile_creation;
 mod service_sources;
 pub(crate) mod shell;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum CreationOrigin {
-    Home,
-    Library,
-}
-
 pub(crate) struct RootView {
     page: shell::Page,
     home: home::HomeState,
@@ -186,9 +180,9 @@ impl RootView {
 
     fn show_new_instance(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) {
         let origin = if self.page == shell::Page::Home {
-            CreationOrigin::Home
+            shell::CreationOrigin::Home
         } else {
-            CreationOrigin::Library
+            shell::CreationOrigin::Library
         };
         self.navigate(shell::Page::NewInstance(origin), window, cx);
     }

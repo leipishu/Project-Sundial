@@ -13,7 +13,7 @@ use axlauncher_ui::{
 
 use crate::i18n::tr;
 
-use super::{CreationOrigin, RootView};
+use super::RootView;
 
 mod backdrop;
 mod breadcrumbs;
@@ -24,6 +24,12 @@ mod settings;
 mod sidebar;
 mod title_tools;
 pub(super) use navigation::Navigation;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum CreationOrigin {
+    Home,
+    Library,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Page {

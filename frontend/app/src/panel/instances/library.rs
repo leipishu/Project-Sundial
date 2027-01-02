@@ -67,6 +67,22 @@ impl RootView {
             )
     }
 
+    fn pack_meta(entry: &Instance, cx: &App) -> Option<Div> {
+        use axlauncher_core::desktop::content_catalog::Provider;
+        let link = entry.pack_link()?;
+        let provider =
+            crate::project_content::provider_label(Provider::from(link.project.platform()?));
+        let label = crate::i18n::interpolate(
+            tr(cx, "modpack-link.meta"),
+            &[("version", &link.version_label)],
+        );
+        Some(list_meta(
+            Some(DesignIcon::Package.into()),
+            format!("{provider} · {label}"),
+            cx,
+        ))
+    }
+
     pub(in crate::panel) fn new_library(
         window: &mut Window,
         cx: &mut Context<'_, Self>,
