@@ -120,27 +120,38 @@ impl ModReview {
             .collect()
     }
 
-    fn review_filters(&self, plan: &InstanceUpgradePlan, cx: &Context<'_, Self>) -> Div {
-        let mut row = library::track(cx).flex_shrink_0();
-        for (filter, key) in [
-            (Filter::All, "library.all"),
-            (Filter::Attention, "upgrade.attention"),
-            (Filter::Replace, "upgrade.replace"),
-            (Filter::Keep, "instances.upgrade.mod-keep"),
-        ] {
-            let count = plan
-                .mods()
-                .iter()
-                .filter(|item| filter == Filter::All || category(item) == filter)
-                .count();
-            let label = format!("{}  {count}", tr(cx, key));
-            row = row.child(
-                library::choice(key, self.filter == filter, cx)
-                    .label(label)
-                    .on_click(cx.listener(move |view, _, _, cx| view.change_filter(filter, cx))),
-            );
-        }
-        h_flex().child(row)
+    fn review_filters(
+        &self,
+        plan: &InstanceUpgradePlan,
+        cx: &Context<'_, Self>,
+    ) -> axlauncher_ui::Stateful<Div> {
+        library::choice_group(
+            "upgrade-review-filters",
+            cx,
+            [
+                (Filter::All, "library.all"),
+                (Filter::Attention, "upgrade.attention"),
+                (Filter::Replace, "upgrade.replace"),
+                (Filter::Keep, "instances.upgrade.mod-keep"),
+            ]
+            .map(|(filter, key)| {
+                let active = self.filter == filter;
+                let count = plan
+                    .mods()
+                    .iter()
+                    .filter(|item| filter == Filter::All || category(item) == filter)
+                    .count();
+                let label = format!("{}  {count}", tr(cx, key));
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .label(label)
+                        .on_click(cx.listener(move |view, _, _, cx| view.change_filter(filter, cx)))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .flex_shrink_0()
     }
 
     fn change_filter(&mut self, filter: Filter, cx: &mut Context<'_, Self>) {

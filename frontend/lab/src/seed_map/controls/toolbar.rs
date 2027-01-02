@@ -144,18 +144,28 @@ impl SeedMap {
 
     fn dimension_switch(&self, cx: &Context<'_, Self>) -> AnyElement {
         let surfaces = SurfaceLevels::current(cx);
-        let mut row = h_flex()
-            .h(px(ROW_HEIGHT))
-            .flex_shrink_0()
-            .rounded_md()
-            .border_1()
-            .border_color(surfaces.border)
-            .bg(surfaces.raised)
-            .overflow_hidden();
-        for (index, dimension) in DIMENSIONS.into_iter().enumerate() {
-            row = row.child(self.dimension_option(index, dimension, cx));
-        }
-        row.into_any_element()
+        axlauncher_ui::library::choice_group(
+            "map-dimensions",
+            cx,
+            DIMENSIONS
+                .into_iter()
+                .enumerate()
+                .map(|(index, dimension)| {
+                    (
+                        dimension == self.dimension,
+                        self.dimension_option(index, dimension, cx),
+                    )
+                }),
+        )
+        .gap_0()
+        .h(px(ROW_HEIGHT))
+        .flex_shrink_0()
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
+        .border_1()
+        .border_color(surfaces.border)
+        .bg(surfaces.raised)
+        .overflow_hidden()
+        .into_any_element()
     }
 
     fn dimension_option(
@@ -173,15 +183,10 @@ impl SeedMap {
         let pick = cx.listener(move |this, _: &axlauncher_ui::ClickEvent, window, cx| {
             this.select_dimension(dimension, window, cx)
         });
-        let (fill, ink) = if selected {
-            (cx.theme().primary, cx.theme().primary_foreground)
-        } else {
-            (surfaces.raised, cx.theme().foreground)
-        };
         div()
             .id(("map-dimension", index))
             .aria_label(label)
-            .h_full()
+            .h(px(ROW_HEIGHT))
             .when(icon_only, |b| {
                 b.w(px(36.))
                     .tooltip(move |w, cx| quiet_tooltip(label, w, cx))
@@ -192,8 +197,7 @@ impl SeedMap {
             .justify_center()
             .text_sm()
             .font_weight(axlauncher_ui::FontWeight::SEMIBOLD)
-            .bg(fill)
-            .text_color(ink)
+            .text_color(cx.theme().foreground)
             .when(!supported, |option| option.opacity(UNSUPPORTED_OPACITY))
             .when(supported && !selected, |option| {
                 option

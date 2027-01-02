@@ -345,18 +345,31 @@ impl Workshop {
         value: &str,
         cx: &Context<'_, Self>,
     ) -> Div {
-        let mut row = library::track(cx).flex_wrap();
-        for (j, option) in assets.values(state, key).into_iter().enumerate() {
-            let patch = State {
-                name: state.name.clone(),
-                properties: BTreeMap::from([(key.to_owned(), option.clone())]),
-            };
-            row = row.child(
-                library::choice(("property", i * 1024 + j), option == value, cx)
-                    .label(option)
-                    .on_click(cx.listener(move |this, _, _, cx| this.update_property(&patch, cx))),
-            );
-        }
+        let row = library::choice_group(
+            ("properties", i),
+            cx,
+            assets
+                .values(state, key)
+                .into_iter()
+                .enumerate()
+                .map(|(j, option)| {
+                    let active = option == value;
+                    let patch = State {
+                        name: state.name.clone(),
+                        properties: BTreeMap::from([(key.to_owned(), option.clone())]),
+                    };
+                    (
+                        active,
+                        library::choice_tab(("property", i * 1024 + j), active, cx)
+                            .label(option)
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.update_property(&patch, cx)),
+                            )
+                            .into_any_element(),
+                    )
+                }),
+        )
+        .flex_wrap();
         v_flex()
             .gap_1()
             .child(

@@ -199,21 +199,29 @@ impl AccountsPanel {
             return div().into_any_element();
         };
         let pending = attempt.cancellation.0.is_pending();
-        let mut methods = library::track(cx).w_full();
-        for (key, method) in [
-            ("accounts.microsoft.sign-in", Method::Browser),
-            ("accounts.microsoft.device", Method::Device),
-        ] {
-            methods = methods.child(
-                library::choice(key, attempt.method == method, cx)
-                    .flex_1()
-                    .h(px(34.))
-                    .label(tr(cx, key))
-                    .debug_selector(move || key.into())
-                    .disabled(!pending)
-                    .on_click(cx.listener(move |view, _, _, cx| view.switch_method(method, cx))),
-            );
-        }
+        let methods = library::choice_group_fill(
+            "microsoft-sign-in-methods",
+            cx,
+            [
+                ("accounts.microsoft.sign-in", Method::Browser),
+                ("accounts.microsoft.device", Method::Device),
+            ]
+            .map(|(key, method)| {
+                let active = attempt.method == method;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .flex_1()
+                        .h(px(34.))
+                        .label(tr(cx, key))
+                        .debug_selector(move || key.into())
+                        .disabled(!pending)
+                        .on_click(cx.listener(move |view, _, _, cx| view.switch_method(method, cx)))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .w_full();
         let (status, url) = if attempt.cancellation.0.is_saving() {
             (status_line("accounts.status.saving", cx), None)
         } else {

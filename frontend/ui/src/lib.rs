@@ -107,7 +107,7 @@ pub use controls::{
 pub use controls::{choose_directory, choose_file, choose_save_path};
 pub use discover::{
     bare_search_input, captioned_rule, choice_trigger, file_action, kind_tab, kind_tabs,
-    search_field, shortcut_hint, target_selector,
+    search_field, shortcut_hint, target_selector, text_kind_tab,
 };
 pub use discover_capsule::{
     CAPSULE_BOTTOM, CAPSULE_HEIGHT, capsule_art, capsule_count, capsule_next, capsule_rule,

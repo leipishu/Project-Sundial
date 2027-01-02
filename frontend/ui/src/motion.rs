@@ -286,7 +286,7 @@ pub fn slide_preview(element: Div, index: usize, window: &mut Window, cx: &mut A
         .opacity(opacity)
 }
 
-pub(crate) type SelectionBounds = Rc<Cell<Option<Bounds<Pixels>>>>;
+pub type SelectionBounds = Rc<Cell<Option<Bounds<Pixels>>>>;
 
 pub(crate) fn selection_indicator(selected: SelectionBounds, radius: Pixels) -> impl IntoElement {
     canvas(
@@ -309,6 +309,33 @@ pub(crate) fn selection_indicator(selected: SelectionBounds, radius: Pixels) -> 
                     &crate::surfaces::control_edges(),
                 );
             }
+        },
+    )
+    .absolute()
+    .inset_0()
+}
+
+pub fn selection_underline(selected: SelectionBounds, thickness: Pixels) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |track, _, window, cx| {
+            let Some(mut target) = selected.get() else {
+                return;
+            };
+            target.origin -= track.origin;
+            let slide = Transition::new(SWAP_DURATION).easing(DECELERATE_MIN);
+            let mut bounds = transition("selection-underline", target, slide, window, cx);
+            bounds.origin += track.origin;
+            let visible = bounds.intersect(&track);
+            let bar = Bounds::new(
+                crate::point(
+                    visible.origin.x,
+                    visible.origin.y + visible.size.height - thickness,
+                ),
+                crate::size(visible.size.width, thickness),
+            );
+            let quad = fill(bar, cx.theme().primary).corner_radii(thickness / 2.);
+            window.paint_quad(quad);
         },
     )
     .absolute()

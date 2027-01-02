@@ -91,3 +91,21 @@ pub fn choice(id: impl Into<ElementId>, selected: bool, cx: &App) -> Button {
         })
         .px_3()
 }
+
+pub fn choice_tab(id: impl Into<ElementId>, selected: bool, cx: &App) -> Button {
+    let tone = if selected {
+        cx.theme().foreground
+    } else {
+        cx.theme().muted_foreground
+    };
+    button(id, Tone::Plain, cx)
+        .rounded(crate::tokens::CONTROL_RADIUS)
+        .toggled(selected)
+        .text_color(tone)
+        .font_weight(if selected {
+            FontWeight::BOLD
+        } else {
+            FontWeight::MEDIUM
+        })
+        .px_3()
+}

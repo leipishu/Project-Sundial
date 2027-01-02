@@ -30,7 +30,7 @@ fn light_menus_keep_both_outer_shadows() {
 
 #[test]
 fn menus_share_the_compact_spacing_scale() {
-    assert_eq!(tokens::POPUP_RADIUS, px(14.));
+    assert_eq!(tokens::POPUP_RADIUS, px(10.));
     assert_eq!(tokens::MENU_WIDTH, px(224.));
     assert_eq!(tokens::MENU_FILTER_WIDTH, px(248.));
     assert_eq!(tokens::MENU_PICKER_WIDTH, px(288.));

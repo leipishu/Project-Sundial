@@ -6,7 +6,7 @@ use std::rc::Rc;
 use axlauncher_core::desktop::content_catalog::{Query, SourceStatus};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, Anchor, AnyElement, App, Button, Context, DesignIcon, Focusable, FontWeight, Icon,
+    ActiveTheme, Anchor, AnyElement, App, Context, DesignIcon, Focusable, FontWeight, Icon,
     IntoElement, PageLayout, QuietMenu, QuietMenuItem, Role, Window, active_filter_button,
     bare_search_input, div, filter_button, h_flex, px, quiet_dropdown, search_field,
     secondary_button, v_flex,
@@ -22,10 +22,6 @@ pub(super) mod filters;
 mod more;
 
 type IndexSelection = dyn Fn(&usize, &mut Window, &mut App);
-
-fn segment(key: &'static str, active: bool, cx: &App) -> Button {
-    axlauncher_ui::library::choice(key, active, cx)
-}
 
 impl Discover {
     pub(super) fn render_controls(
@@ -62,7 +58,7 @@ impl Discover {
                 h_flex()
                     .debug_selector(|| "page-heading".into())
                     .w_full()
-                    .child(self.render_kinds(cx)),
+                    .child(self.render_kinds(window, cx)),
             )
             .child(search)
             .child(self.render_filters(window, cx))
@@ -92,42 +88,39 @@ impl Discover {
     }
 
     fn render_layout_toggle(&self, cx: &Context<'_, Self>) -> AnyElement {
-        let layouts = [
-            (ResultLayout::List, DesignIcon::List, "discover.layout.list"),
-            (
-                ResultLayout::Grid,
-                DesignIcon::LayoutGrid,
-                "discover.layout.grid",
-            ),
-        ];
-        h_flex()
-            .id("discover-layout")
-            .h(CONTROL_HEIGHT)
-            .gap_1()
-            .children(layouts.map(|(layout, icon, key)| self.layout_button(layout, icon, key, cx)))
-            .into_any_element()
-    }
-
-    fn layout_button(
-        &self,
-        layout: ResultLayout,
-        icon: DesignIcon,
-        key: &'static str,
-        cx: &Context<'_, Self>,
-    ) -> Button {
-        let active = self.presentation.layout() == layout;
-        let color = if active {
-            cx.theme().foreground
-        } else {
-            cx.theme().muted_foreground
-        };
-        segment(key, active, cx)
-            .px_0()
-            .w(axlauncher_ui::BUTTON_HEIGHT)
-            .icon(Icon::new(icon).size_4().text_color(color))
-            .accessibility_label(tr(cx, key))
-            .tooltip(tr(cx, key))
-            .on_click(cx.listener(move |view, _, _, cx| view.set_layout(layout, cx)))
+        axlauncher_ui::library::choice_group(
+            "discover-layout",
+            cx,
+            [
+                (ResultLayout::List, DesignIcon::List, "discover.layout.list"),
+                (
+                    ResultLayout::Grid,
+                    DesignIcon::LayoutGrid,
+                    "discover.layout.grid",
+                ),
+            ]
+            .map(|(layout, icon, key)| {
+                let active = self.presentation.layout() == layout;
+                let color = if active {
+                    cx.theme().foreground
+                } else {
+                    cx.theme().muted_foreground
+                };
+                (
+                    active,
+                    axlauncher_ui::library::choice_tab(key, active, cx)
+                        .px_0()
+                        .w(axlauncher_ui::BUTTON_HEIGHT)
+                        .icon(Icon::new(icon).size_4().text_color(color))
+                        .accessibility_label(tr(cx, key))
+                        .tooltip(tr(cx, key))
+                        .on_click(cx.listener(move |view, _, _, cx| view.set_layout(layout, cx)))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .h(CONTROL_HEIGHT)
+        .into_any_element()
     }
 
     fn search_status(&self, loading: bool, cx: &App) -> Option<AnyElement> {

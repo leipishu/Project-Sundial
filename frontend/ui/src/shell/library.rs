@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026-2027 Axolotl Team
 // SPDX-License-Identifier: GPL-3.0-only
 
-pub use crate::controls::actions::{Tone, button, choice, icon_button, icon_label_inset};
+pub use crate::controls::actions::{
+    Tone, button, choice, choice_tab, icon_button, icon_label_inset,
+};
 use crate::prelude::*;
 pub use crate::settings_controls::{
     AppearancePreview, appearance_choice, preference_row, settings_group,
@@ -9,8 +11,53 @@ pub use crate::settings_controls::{
 };
 pub use crate::surfaces::{tile_hover, tile_surface};
 use crate::{
-    ActiveTheme, App, Div, Hsla, Icon, div, h_flex, linear_color_stop, linear_gradient, rgb, rgba,
+    ActiveTheme, AnyElement, App, Div, ElementId, Hsla, Icon, div, h_flex, linear_color_stop,
+    linear_gradient, rgb, rgba,
 };
+use gpui_kit::base::ElementExt as _;
+
+pub fn choice_group(
+    id: impl Into<ElementId>,
+    _: &App,
+    items: impl IntoIterator<Item = (bool, AnyElement)>,
+) -> crate::Stateful<Div> {
+    choice_row(id, items, false)
+}
+
+pub fn choice_group_fill(
+    id: impl Into<ElementId>,
+    _: &App,
+    items: impl IntoIterator<Item = (bool, AnyElement)>,
+) -> crate::Stateful<Div> {
+    choice_row(id, items, true)
+}
+
+fn choice_row(
+    id: impl Into<ElementId>,
+    items: impl IntoIterator<Item = (bool, AnyElement)>,
+    fill: bool,
+) -> crate::Stateful<Div> {
+    let selected = crate::motion::SelectionBounds::default();
+    let bounds = selected.clone();
+    h_flex()
+        .id(id)
+        .relative()
+        .gap_1()
+        .child(crate::motion::selection_indicator(
+            bounds,
+            crate::tokens::CONTROL_RADIUS,
+        ))
+        .children(items.into_iter().map(move |(active, item)| {
+            let bounds = selected.clone();
+            div()
+                .relative()
+                .when(fill, |item| item.flex_1())
+                .child(item)
+                .when(active, move |item| {
+                    item.on_prepaint(move |bounds_, _, _| bounds.set(Some(bounds_)))
+                })
+        }))
+}
 
 pub fn surface(cx: &App) -> Hsla {
     cx.theme().group_box

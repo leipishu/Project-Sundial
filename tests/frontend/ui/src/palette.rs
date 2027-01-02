@@ -141,7 +141,7 @@ fn config_applies_the_palette_in_both_modes() {
 fn dark_menus_step_up_from_the_page_and_keep_selection_pink() {
     let colors = Palette::Dark.colors();
     assert_eq!(colors.card, 0x292838);
-    assert_eq!(colors.menu_bg, 0x312D4E);
+    assert_eq!(colors.menu_bg, 0x302E41);
     assert_eq!(colors.menu_hover, 0x3F3B5FFF);
     assert_eq!(colors.menu_selected_bg, 0x4B1F32);
     assert_eq!(colors.accent_text, 0xFFAFCE);

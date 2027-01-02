@@ -5,10 +5,10 @@ use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, Anchor, AnyElement, App, Button, Context, DesignIcon, Disableable, DismissEvent,
     Div, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, Render, Window, div,
-    drawer_icon_button, h_flex, px, quiet_view_popover, title_popup,
+    drawer_icon_button, px, quiet_view_popover, title_popup,
 };
 
-use super::{CAPTION_TEXT, CONTROL_HEIGHT, CONTROL_TEXT, Discover, segment, tr};
+use super::{CAPTION_TEXT, CONTROL_HEIGHT, CONTROL_TEXT, Discover, tr};
 use crate::discover::catalog_paths::{curseforge_class, modrinth_section};
 
 const CURSEFORGE_SEARCH_URL: &str = "https://www.curseforge.com/minecraft/search";
@@ -107,24 +107,29 @@ impl Focusable for MoreMenu {
 impl EventEmitter<DismissEvent> for MoreMenu {}
 
 impl MoreMenu {
-    fn density(&self, cx: &Context<'_, Self>) -> Div {
-        let options = [
-            (false, "discover.density.comfortable"),
-            (true, "discover.density.compact"),
-        ];
-        h_flex()
-            .h(CONTROL_HEIGHT)
-            .gap_1()
-            .children(options.map(|(dense, key)| self.density_button(dense, key, cx)))
-    }
-
-    fn density_button(&self, dense: bool, key: &'static str, cx: &Context<'_, Self>) -> Button {
-        segment(key, dense == self.compact, cx)
-            .flex_1()
-            .label(tr(cx, key))
-            .on_click(cx.listener(move |menu, _, window, cx| {
-                (menu.run)(&MoreAction::Density(dense), window, cx);
-            }))
+    fn density(&self, cx: &Context<'_, Self>) -> axlauncher_ui::Stateful<Div> {
+        axlauncher_ui::library::choice_group_fill(
+            "discover-density",
+            cx,
+            [
+                (false, "discover.density.comfortable"),
+                (true, "discover.density.compact"),
+            ]
+            .map(|(dense, key)| {
+                let active = dense == self.compact;
+                (
+                    active,
+                    axlauncher_ui::library::choice_tab(key, active, cx)
+                        .flex_1()
+                        .label(tr(cx, key))
+                        .on_click(cx.listener(move |menu, _, window, cx| {
+                            (menu.run)(&MoreAction::Density(dense), window, cx);
+                        }))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .h(CONTROL_HEIGHT)
     }
 
     fn action(key: &'static str, cx: &App) -> Button {

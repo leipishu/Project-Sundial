@@ -5,7 +5,7 @@ use super::*;
 
 #[test]
 fn grid_cards_use_the_ardot_metrics_and_footer_bands() {
-    assert_eq!((CARD_WIDTH, CARD_RADIUS), (px(261.), px(20.)));
+    assert_eq!((CARD_WIDTH, CARD_RADIUS), (px(261.), px(10.)));
     assert_eq!((ART_SIZE, ART_RADIUS), (px(44.), px(12.)));
     assert_eq!(NEW_MIN_HEIGHT, px(178.));
     let dark = card_colors(Palette::Dark);

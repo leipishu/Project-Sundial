@@ -26,7 +26,7 @@ impl Workshop {
         v_flex()
             .debug_selector(|| "workshop-inspector".into())
             .size_full()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(levels.border)
             .p_3()

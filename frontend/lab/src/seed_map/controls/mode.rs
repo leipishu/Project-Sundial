@@ -88,17 +88,23 @@ impl SeedMap {
 
     pub(super) fn mode_switch(&self, cx: &Context<'_, Self>) -> AnyElement {
         let surfaces = SurfaceLevels::current(cx);
-        let mut row = h_flex()
-            .gap(px(3.))
-            .p(px(3.))
-            .rounded_sm()
-            .border_1()
-            .border_color(surfaces.border)
-            .bg(surfaces.card);
-        for (index, &(mode, icon, key)) in MODES.iter().enumerate() {
-            row = row.child(self.mode_button(index, mode, icon, key, cx));
-        }
-        row.into_any_element()
+        axlauncher_ui::library::choice_group(
+            "map-modes",
+            cx,
+            MODES.iter().enumerate().map(|(index, &(mode, icon, key))| {
+                (
+                    self.mode == mode,
+                    self.mode_button(index, mode, icon, key, cx),
+                )
+            }),
+        )
+        .gap(px(3.))
+        .p(px(3.))
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
+        .border_1()
+        .border_color(surfaces.border)
+        .bg(surfaces.card)
+        .into_any_element()
     }
 
     fn mode_button(
@@ -128,8 +134,21 @@ impl SeedMap {
             .gap_1()
             .rounded_sm()
             .text_xs()
+            .text_color(if active {
+                cx.theme().foreground
+            } else {
+                cx.theme().muted_foreground
+            })
             .font_weight(axlauncher_ui::FontWeight::SEMIBOLD)
-            .child(axlauncher_ui::Icon::new(icon).size_3p5())
+            .child(
+                axlauncher_ui::Icon::new(icon)
+                    .size_3p5()
+                    .text_color(if active {
+                        cx.theme().foreground
+                    } else {
+                        cx.theme().muted_foreground
+                    }),
+            )
             .when(!compact, |button| button.child(label))
             .when(pending, |button| {
                 button.child(
@@ -141,14 +160,12 @@ impl SeedMap {
                         .child(
                             Spinner::new()
                                 .with_size(px(12.))
-                                .color(cx.theme().primary_foreground),
+                                .color(cx.theme().foreground),
                         ),
                 )
             });
         let button = if active {
             button
-                .bg(cx.theme().primary)
-                .text_color(cx.theme().primary_foreground)
         } else if available {
             button
                 .cursor_pointer()

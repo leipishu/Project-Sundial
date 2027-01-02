@@ -313,21 +313,24 @@ impl AccountsPanel {
         )
     }
 
-    fn model_picker(&self, slim: bool, cx: &Context<'_, Self>) -> Div {
-        let mut track = library::track(cx);
+    fn model_picker(&self, slim: bool, cx: &Context<'_, Self>) -> axlauncher_ui::Stateful<Div> {
         let choice = self.appearance.library.selection;
-        for (key, narrow) in [("studio.classic", false), ("studio.slim", true)] {
-            track = track.child(
-                library::choice(key, slim == narrow, cx)
-                    .debug_selector(move || key.into())
-                    .label(tr(cx, key))
-                    .disabled(self.working)
-                    .on_click(
-                        cx.listener(move |panel, _, _, cx| panel.preview(choice, Some(narrow), cx)),
-                    ),
-            );
-        }
-        track
+        library::choice_group("studio-model-picker", cx, {
+            [("studio.classic", false), ("studio.slim", true)].map(|(key, narrow)| {
+                let active = slim == narrow;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .debug_selector(move || key.into())
+                        .label(tr(cx, key))
+                        .disabled(self.working)
+                        .on_click(cx.listener(move |panel, _, _, cx| {
+                            panel.preview(choice, Some(narrow), cx)
+                        }))
+                        .into_any_element(),
+                )
+            })
+        })
     }
 }
 

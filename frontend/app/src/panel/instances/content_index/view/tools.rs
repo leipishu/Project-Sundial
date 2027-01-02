@@ -125,23 +125,29 @@ impl ContentIndexDebug {
             .child(sort)
     }
 
-    fn enabled_filter(&self, cx: &Context<'_, Self>) -> Div {
-        let mut modes = library::track(cx);
-        for (enabled, key) in [
-            (None, "library.all"),
-            (Some(true), "library.enabled"),
-            (Some(false), "library.disabled"),
-        ] {
-            modes = modes.child(
-                library::choice(key, self.inventory.enabled == enabled, cx)
-                    .debug_selector(move || key.into())
-                    .label(tr(cx, key))
-                    .on_click(
-                        cx.listener(move |panel, _, _, cx| panel.filter_enabled(enabled, cx)),
-                    ),
-            );
-        }
-        modes
+    fn enabled_filter(&self, cx: &Context<'_, Self>) -> axlauncher_ui::Stateful<Div> {
+        library::choice_group(
+            "content-index-enabled-filter",
+            cx,
+            [
+                (None, "library.all"),
+                (Some(true), "library.enabled"),
+                (Some(false), "library.disabled"),
+            ]
+            .map(|(enabled, key)| {
+                let active = self.inventory.enabled == enabled;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .debug_selector(move || key.into())
+                        .label(tr(cx, key))
+                        .on_click(
+                            cx.listener(move |panel, _, _, cx| panel.filter_enabled(enabled, cx)),
+                        )
+                        .into_any_element(),
+                )
+            }),
+        )
     }
 
     fn filter_enabled(&mut self, enabled: Option<bool>, cx: &mut Context<'_, Self>) {

@@ -6,7 +6,7 @@ use crate::{BoxShadow, FontWeight, Pixels, point, px, rgba};
 pub(crate) mod list;
 
 pub const PAGE_RADIUS: Pixels = px(16.);
-pub const CARD_RADIUS: Pixels = px(20.);
+pub const CARD_RADIUS: Pixels = px(10.);
 pub const LIST_ROW_RADIUS: Pixels = px(14.);
 pub(super) const APPEARANCE_CHOICE_WIDTH: Pixels = px(84.);
 pub(super) const APPEARANCE_SAMPLE_HEIGHT: Pixels = px(44.);
@@ -92,8 +92,8 @@ pub(super) const SELECT_WEIGHT: FontWeight = FontWeight::SEMIBOLD;
 pub(super) const ACTION_WEIGHT: FontWeight = FontWeight::BOLD;
 
 pub(super) const DIALOG_WIDTH: Pixels = px(480.);
-pub(super) const DIALOG_RADIUS: Pixels = px(20.);
-pub(super) const POPUP_RADIUS: Pixels = px(14.);
+pub(super) const DIALOG_RADIUS: Pixels = CONTROL_RADIUS;
+pub(super) const POPUP_RADIUS: Pixels = CONTROL_RADIUS;
 pub(super) const TOAST_WIDTH: Pixels = px(360.);
 pub(super) const MENU_WIDTH: Pixels = px(224.);
 pub(super) const MENU_PADDING: Pixels = px(6.);

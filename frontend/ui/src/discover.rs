@@ -64,11 +64,33 @@ pub fn kind_tab(
     selected: bool,
     cx: &App,
 ) -> Button {
-    let tone = if selected {
+    let tone = kind_tone(selected, cx);
+    kind_shell(id, selected, tone, cx)
+        .icon_size(KIND_ICON)
+        .icon_color(tone)
+        .icon(icon.into())
+        .label(label)
+}
+
+pub fn text_kind_tab(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    selected: bool,
+    cx: &App,
+) -> Button {
+    let tone = kind_tone(selected, cx);
+    kind_shell(id, selected, tone, cx).label(label)
+}
+
+fn kind_tone(selected: bool, cx: &App) -> crate::Hsla {
+    if selected {
         cx.theme().foreground
     } else {
         cx.theme().sidebar_foreground
-    };
+    }
+}
+
+fn kind_shell(id: impl Into<ElementId>, selected: bool, tone: crate::Hsla, cx: &App) -> Button {
     Button::new(id)
         .ghost()
         .h(KIND_HEIGHT)
@@ -82,11 +104,7 @@ pub fn kind_tab(
         } else {
             tokens::INPUT_WEIGHT
         })
-        .icon_size(KIND_ICON)
-        .icon_color(tone)
-        .icon(icon.into())
         .toggled(selected)
-        .label(label)
 }
 
 pub fn search_field(focused: bool, cx: &App) -> Div {

@@ -208,25 +208,34 @@ impl ProfileCreation {
             .id("creation-version-search")
             .aria_label(tr(cx, "instances.create.minecraft.search"))
             .cleanable(true);
-        let mut filters = library::track(cx).w_full().flex_shrink_0();
-        for (filter, key) in [
-            (Filter::All, "library.all"),
-            (Filter::Releases, "instances.create.minecraft.type.release"),
-            (
-                Filter::Snapshots,
-                "instances.create.minecraft.type.snapshot",
-            ),
-        ] {
-            filters = filters.child(
-                library::choice(key, self.versions.filter == filter, cx)
-                    .debug_selector(move || key.into())
-                    .label(tr(cx, key))
-                    .px_1()
-                    .flex_1()
-                    .disabled(disabled)
-                    .on_click(cx.listener(move |form, _, _, cx| form.set_filter(filter, cx))),
-            );
-        }
+        let filters = library::choice_group_fill(
+            "creation-version-filters",
+            cx,
+            [
+                (Filter::All, "library.all"),
+                (Filter::Releases, "instances.create.minecraft.type.release"),
+                (
+                    Filter::Snapshots,
+                    "instances.create.minecraft.type.snapshot",
+                ),
+            ]
+            .map(|(filter, key)| {
+                let active = self.versions.filter == filter;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .debug_selector(move || key.into())
+                        .label(tr(cx, key))
+                        .px_1()
+                        .flex_1()
+                        .disabled(disabled)
+                        .on_click(cx.listener(move |form, _, _, cx| form.set_filter(filter, cx)))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .w_full()
+        .flex_shrink_0();
         v_flex()
             .gap_2()
             .flex_1()

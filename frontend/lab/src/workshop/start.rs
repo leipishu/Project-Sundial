@@ -34,7 +34,7 @@ impl Workshop {
             .debug_selector(|| "workshop-drop".into())
             .w_full()
             .justify_center()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .bg(levels.card)
             .border_1()
             .border_color(levels.border)
@@ -137,7 +137,7 @@ impl Workshop {
                 ),
         );
         let mut rows = v_flex()
-            .rounded_lg()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .overflow_hidden()
             .bg(SurfaceLevels::current(cx).card);
         for (index, path) in self.recent.iter().enumerate() {

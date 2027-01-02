@@ -25,7 +25,7 @@ impl BannerDesigner {
             .h_full()
             .min_h_0()
             .flex_shrink_0()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(surfaces.border)
             .bg(surfaces.card)

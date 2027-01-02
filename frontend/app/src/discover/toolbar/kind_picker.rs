@@ -6,9 +6,10 @@ use std::rc::Rc;
 use axlauncher_core::desktop::content_catalog::{ProjectKind, Provider, SearchScope};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    Anchor, AnyElement, App, Context, DesignIcon, Disableable, ElementId, Entity, IndexPath,
-    IntoElement, QuietMenu, QuietMenuItem, SelectEvent, SelectItem, SelectState, SharedString,
-    Window, div, drawer_icon_button, h_flex, quiet_dropdown,
+    Anchor, AnyElement, App, Context, DesignIcon, Disableable, ElementId, Entity, FontWeight,
+    IndexPath, IntoElement, PageLayout, Pixels, QuietMenu, QuietMenuItem, SelectEvent, SelectItem,
+    SelectState, SharedString, Window, drawer_icon_button, kind_tabs, px, quiet_dropdown,
+    text_kind_tab,
 };
 
 use super::presentation::{CONTROL_HEIGHT, CONTROL_TEXT};
@@ -22,6 +23,9 @@ const PRIMARY_KINDS: [ProjectKind; 5] = [
     ProjectKind::Shader,
     ProjectKind::DataPack,
 ];
+const KIND_GAP: Pixels = px(6.);
+const KIND_PADDING: Pixels = px(28.);
+const KIND_MORE_WIDTH: Pixels = px(36.);
 
 type KindSelection = dyn Fn(&ProjectKind, &mut Window, &mut App);
 
@@ -91,9 +95,7 @@ impl Discover {
             return index;
         }
         let selected = self.kind(cx);
-        PRIMARY_KINDS
-            .into_iter()
-            .chain(ProjectKind::for_scope(self.scope).filter(|kind| !PRIMARY_KINDS.contains(kind)))
+        ordered_kinds(self.scope)
             .position(|kind| kind == selected)
             .unwrap_or_default()
     }
@@ -128,49 +130,40 @@ impl Discover {
         self.submit(window, cx);
     }
 
-    pub(super) fn render_kinds(&self, cx: &Context<'_, Self>) -> AnyElement {
+    pub(super) fn render_kinds(&self, window: &Window, cx: &Context<'_, Self>) -> AnyElement {
         if let Some(destinations) = self.render_destinations(cx) {
             return destinations;
         }
         let selected = self.kind(cx);
         let disabled = self.scope == SearchScope::Only(Provider::BbsMc);
-        let available: Vec<_> = ProjectKind::for_scope(self.scope).collect();
-        let tabs = PRIMARY_KINDS
-            .into_iter()
-            .filter(|kind| available.contains(kind))
-            .map(|kind| Self::kind_button(kind, kind == selected, disabled, cx));
-        let more: Vec<_> = available
-            .iter()
-            .copied()
-            .filter(|kind| !PRIMARY_KINDS.contains(kind))
+        let ordered: Vec<_> = ordered_kinds(self.scope)
+            .map(|kind| (kind, kind_label(kind, cx)))
             .collect();
-        let active = more
-            .contains(&selected)
-            .then(|| Self::kind_button(selected, true, disabled, cx));
-        let overflow = (!more.is_empty()).then(|| self.more_kinds(more, selected, cx));
-        h_flex()
-            .id("catalog-kind")
-            .min_w_0()
-            .flex_wrap()
-            .gap_1()
-            .children(tabs.chain(active).chain(overflow))
-            .into_any_element()
-    }
-
-    fn kind_button(
-        kind: ProjectKind,
-        selected: bool,
-        disabled: bool,
-        cx: &Context<'_, Self>,
-    ) -> AnyElement {
-        let id = ElementId::Name(format!("catalog-kind-{}", kind_slug(kind)).into());
-        let label = kind_label(kind, cx);
-        axlauncher_ui::library::choice(id, selected, cx)
-            .child(div().text_size(CONTROL_TEXT).child(label))
-            .accessibility_label(label)
-            .disabled(disabled)
-            .on_click(cx.listener(move |view, _, window, cx| view.select_kind(kind, window, cx)))
-            .into_any_element()
+        let widths: Vec<Pixels> = ordered
+            .iter()
+            .map(|(_, label)| label_width(label, window) + KIND_PADDING)
+            .collect();
+        let width = PageLayout::new(window, cx).content_width();
+        let visible = fit_kinds(&widths, selected, &ordered, width);
+        let more: Vec<_> = ordered
+            .iter()
+            .enumerate()
+            .filter_map(|(index, (kind, _))| (!visible.contains(&index)).then_some(*kind))
+            .collect();
+        let tabs = visible.into_iter().map(|index| {
+            let (kind, label) = ordered[index];
+            let active = kind == selected;
+            let id = ElementId::Name(format!("catalog-kind-{}", kind_slug(kind)).into());
+            let button = text_kind_tab(id, label, active, cx)
+                .accessibility_label(label)
+                .disabled(disabled)
+                .on_click(
+                    cx.listener(move |view, _, window, cx| view.select_kind(kind, window, cx)),
+                );
+            (active, button.into_any_element())
+        });
+        let overflow = (!more.is_empty()).then(|| (false, self.more_kinds(more, selected, cx)));
+        kind_tabs("catalog-kind", tabs.chain(overflow), cx)
     }
 
     fn more_kinds(
@@ -191,6 +184,78 @@ impl Discover {
 
     fn choose_kind(&mut self, kind: &ProjectKind, window: &mut Window, cx: &mut Context<'_, Self>) {
         self.select_kind(*kind, window, cx);
+    }
+}
+
+fn ordered_kinds(scope: SearchScope) -> impl Iterator<Item = ProjectKind> {
+    PRIMARY_KINDS
+        .into_iter()
+        .filter(move |kind| ProjectKind::for_scope(scope).any(|available| available == *kind))
+        .chain(ProjectKind::for_scope(scope).filter(|kind| !PRIMARY_KINDS.contains(kind)))
+}
+
+fn label_width(label: &str, window: &Window) -> Pixels {
+    let mut style = window.text_style();
+    style.font_weight = FontWeight::BOLD;
+    let run = style.to_run(label.len());
+    window
+        .text_system()
+        .shape_line(label.to_owned().into(), CONTROL_TEXT, &[run], None)
+        .width
+        .ceil()
+}
+
+fn row_width(widths: &[Pixels], visible: &[usize], more: bool) -> Pixels {
+    let mut total = Pixels::ZERO;
+    let mut count = 0;
+    for index in visible {
+        if count > 0 {
+            total += KIND_GAP;
+        }
+        total += widths[*index];
+        count += 1;
+    }
+    if more {
+        if count > 0 {
+            total += KIND_GAP;
+        }
+        total += KIND_MORE_WIDTH;
+    }
+    total
+}
+
+fn fit_kinds(
+    widths: &[Pixels],
+    selected: ProjectKind,
+    ordered: &[(ProjectKind, &'static str)],
+    width: Pixels,
+) -> Vec<usize> {
+    let all: Vec<usize> = (0..ordered.len()).collect();
+    let mut visible = if row_width(widths, &all, false) <= width {
+        all
+    } else {
+        (0..ordered.len())
+            .rev()
+            .map(|count| (0..count).collect::<Vec<_>>())
+            .find(|prefix| row_width(widths, prefix, true) <= width)
+            .unwrap_or_default()
+    };
+    let Some(selected_index) = ordered.iter().position(|(kind, _)| *kind == selected) else {
+        return visible;
+    };
+    if visible.contains(&selected_index) {
+        return visible;
+    }
+    loop {
+        let mut candidate = visible.clone();
+        candidate.push(selected_index);
+        let hidden = ordered.len() - candidate.len();
+        if row_width(widths, &candidate, hidden > 0) <= width || candidate.len() == 1 {
+            return candidate;
+        }
+        if visible.pop().is_none() {
+            return candidate;
+        }
     }
 }
 

@@ -5,8 +5,8 @@ use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, Button, Context, DismissEvent, Div, ElementId, Entity,
     EventEmitter, FocusHandle, Focusable, InputEvent, InputState, IntoElement, KeyDownEvent,
-    Render, ScrollStrategy, SurfaceLevels, UniformListScrollHandle, Window, div, h_flex, px,
-    search_input, secondary_button, title_popup_empty, uniform_list, v_flex,
+    Render, ScrollStrategy, SurfaceLevels, UniformListScrollHandle, Window, div, px, search_input,
+    secondary_button, title_popup_empty, uniform_list, v_flex,
 };
 
 use super::choices::{choice, hint, menu_surface};
@@ -174,30 +174,34 @@ impl VersionMenu {
         cx.emit(DismissEvent);
     }
 
-    fn channels(&self, cx: &Context<'_, Self>) -> Div {
-        let channels = [
-            (false, "discover.channel.release"),
-            (true, "discover.filter.snapshot"),
-        ];
-        h_flex()
-            .debug_selector(|| "discover-version-channel".into())
-            .my_1()
-            .h(CONTROL_HEIGHT)
-            .gap_1()
-            .children(channels.map(|(snapshots, key)| self.channel_button(snapshots, key, cx)))
-    }
-
-    fn channel_button(&self, snapshots: bool, key: &'static str, cx: &Context<'_, Self>) -> Button {
-        let active = snapshots == self.snapshots;
-        axlauncher_ui::library::choice(key, active, cx)
-            .flex_1()
-            .text_size(CONTROL_TEXT)
-            .label(tr(cx, key))
-            .on_click(cx.listener(move |menu, _, window, cx| {
-                menu.snapshots = snapshots;
-                menu.filter(cx);
-                menu.search.focus_handle(cx).focus(window, cx);
-            }))
+    fn channels(&self, cx: &Context<'_, Self>) -> axlauncher_ui::Stateful<Div> {
+        axlauncher_ui::library::choice_group_fill(
+            "discover-version-channel",
+            cx,
+            [
+                (false, "discover.channel.release"),
+                (true, "discover.filter.snapshot"),
+            ]
+            .map(|(snapshots, key)| {
+                let active = snapshots == self.snapshots;
+                (
+                    active,
+                    axlauncher_ui::library::choice_tab(key, active, cx)
+                        .flex_1()
+                        .text_size(CONTROL_TEXT)
+                        .label(tr(cx, key))
+                        .on_click(cx.listener(move |menu, _, window, cx| {
+                            menu.snapshots = snapshots;
+                            menu.filter(cx);
+                            menu.search.focus_handle(cx).focus(window, cx);
+                        }))
+                        .into_any_element(),
+                )
+            }),
+        )
+        .debug_selector(|| "discover-version-channel".into())
+        .my_1()
+        .h(CONTROL_HEIGHT)
     }
 
     fn row(&self, index: usize, cx: &Context<'_, Self>) -> Option<Button> {

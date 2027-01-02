@@ -50,7 +50,7 @@ impl BannerDesigner {
         let surfaces = SurfaceLevels::current(cx);
         let mut rows = v_flex()
             .w_full()
-            .rounded_lg()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(surfaces.border)
             .bg(surfaces.card);

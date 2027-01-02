@@ -13,7 +13,7 @@ use crate::{
 
 #[test]
 fn grid_cards_follow_the_reference_metrics() {
-    assert_eq!((CARD_RADIUS, CARD_INSET), (px(20.), px(6.)));
+    assert_eq!((CARD_RADIUS, CARD_INSET), (px(10.), px(6.)));
     assert_eq!((COVER_HEIGHT, COVER_RADIUS), (px(160.), px(14.)));
     assert_eq!(COVER_BOTTOM_RADIUS, px(4.));
     assert_eq!(

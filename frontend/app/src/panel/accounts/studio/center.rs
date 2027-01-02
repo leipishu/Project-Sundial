@@ -3,6 +3,7 @@
 
 use super::{AccountsPanel, Section};
 use crate::i18n::tr;
+use axlauncher_ui::kit::base::ElementExt as _;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, Context, Div, FontWeight, IntoElement, PageLayout, Render, Window,
@@ -62,14 +63,12 @@ impl Render for AccountsPanel {
     }
 }
 
-fn tab_colors(active: bool, cx: &axlauncher_ui::App) -> (axlauncher_ui::Hsla, axlauncher_ui::Hsla) {
+fn tab_colors(active: bool, cx: &axlauncher_ui::App) -> axlauncher_ui::Hsla {
     if active {
-        return (cx.theme().foreground, cx.theme().primary);
+        cx.theme().foreground
+    } else {
+        cx.theme().muted_foreground
     }
-    (
-        cx.theme().muted_foreground,
-        axlauncher_ui::transparent_black(),
-    )
 }
 
 pub(super) fn stage_width(layout: PageLayout) -> axlauncher_ui::Pixels {
@@ -119,12 +118,18 @@ impl AccountsPanel {
     }
 
     fn sections(&self, layout: PageLayout, cx: &Context<'_, Self>) -> Div {
-        let mut tabs = h_flex().gap(TAB_GAP).flex_shrink_0();
+        let selected = motion::SelectionBounds::default();
+        let mut tabs = h_flex()
+            .relative()
+            .gap(TAB_GAP)
+            .flex_shrink_0()
+            .child(motion::selection_underline(selected.clone(), TAB_RULE));
         for (section, key) in [
             (Section::Skins, "studio.library"),
             (Section::Armor, "studio.trims"),
         ] {
-            let (text, rule) = tab_colors(section == self.appearance.section, cx);
+            let active = section == self.appearance.section;
+            let text = tab_colors(active, cx);
 
             let tab = v_flex()
                 .id(key)
@@ -137,7 +142,11 @@ impl AccountsPanel {
                 .text_color(text)
                 .hover(|style| style.text_color(cx.theme().foreground))
                 .child(tr(cx, key))
-                .child(div().h(TAB_RULE).w_full().rounded_full().bg(rule))
+                .child(div().h(TAB_RULE).w_full())
+                .when(active, |tab| {
+                    let selected = selected.clone();
+                    tab.on_prepaint(move |bounds, _, _| selected.set(Some(bounds)))
+                })
                 .on_click(cx.listener(move |panel, _, _, cx| panel.section(section, cx)));
             tabs = tabs.child(tab);
         }

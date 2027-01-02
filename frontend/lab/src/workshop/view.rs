@@ -121,7 +121,7 @@ impl Workshop {
             .flex_1()
             .min_h_0()
             .min_w_0()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .overflow_hidden()
             .border_1()
             .border_color(levels.border)

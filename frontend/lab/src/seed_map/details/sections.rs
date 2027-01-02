@@ -175,7 +175,7 @@ impl Inspector {
                 .children(names.into_iter().map(|name| Label::new(name).id(name)))
         };
         v_flex()
-            .rounded_lg()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(surfaces.border)
             .bg(surfaces.card)

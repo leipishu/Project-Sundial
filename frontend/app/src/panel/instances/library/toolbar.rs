@@ -7,7 +7,7 @@ use crate::i18n::{interpolate, tr};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, Context, DesignIcon, Div, PageLayout, Window, div, h_flex,
-    library::{self, Tone, button, choice},
+    library::{self, Tone, button},
 };
 use std::collections::BTreeSet;
 
@@ -61,31 +61,47 @@ impl RootView {
 
     fn library_tools(&self, cx: &mut Context<'_, Self>) -> Div {
         let mode = &self.library.filters;
-        let mut head = h_flex().gap_2();
-        for (fav, key) in [(false, "library.all"), (true, "library.favorites")] {
-            head = head.child(
-                choice(key, mode.favorites == fav, cx)
-                    .label(tr(cx, key))
-                    .on_click(Self::change(cx, move |f| f.favorites = fav)),
-            );
-        }
-        let mut layout = library::track(cx);
-        for (list, icon, key) in [
-            (true, DesignIcon::List, "instances.view-list"),
-            (false, DesignIcon::LayoutGrid, "instances.view-grid"),
-        ] {
-            layout = layout.child(
-                choice(key, list == mode.list, cx)
-                    .debug_selector(move || key.into())
-                    .px_0()
-                    .w(axlauncher_ui::BUTTON_HEIGHT)
-                    .icon(icon)
-                    .tooltip(tr(cx, key))
-                    .accessibility_label(tr(cx, key))
-                    .on_click(Self::change(cx, move |f| f.list = list)),
-            );
-        }
-        head.child(div().flex_1())
+        let favorites = library::choice_group(
+            "library-favorites-filter",
+            cx,
+            [(false, "library.all"), (true, "library.favorites")].map(|(fav, key)| {
+                let active = mode.favorites == fav;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .label(tr(cx, key))
+                        .on_click(Self::change(cx, move |f| f.favorites = fav))
+                        .into_any_element(),
+                )
+            }),
+        );
+        let layout = library::choice_group(
+            "library-layout-filter",
+            cx,
+            [
+                (true, DesignIcon::List, "instances.view-list"),
+                (false, DesignIcon::LayoutGrid, "instances.view-grid"),
+            ]
+            .map(|(list, icon, key)| {
+                let active = list == mode.list;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .debug_selector(move || key.into())
+                        .px_0()
+                        .w(axlauncher_ui::BUTTON_HEIGHT)
+                        .icon(icon)
+                        .tooltip(tr(cx, key))
+                        .accessibility_label(tr(cx, key))
+                        .on_click(Self::change(cx, move |f| f.list = list))
+                        .into_any_element(),
+                )
+            }),
+        );
+        h_flex()
+            .gap_2()
+            .child(favorites)
+            .child(div().flex_1())
             .child(
                 button("library-create", Tone::Primary, cx)
                     .icon(DesignIcon::Plus)
@@ -152,14 +168,20 @@ impl RootView {
 
     fn library_sort(&self, count: usize, cx: &Context<'_, Self>) -> Div {
         let f = &self.library.filters;
-        let mut modes = library::track(cx);
-        for (group, key) in [(false, "library.flat"), (true, "library.grouped")] {
-            modes = modes.child(
-                choice(key, f.grouped == group, cx)
-                    .label(tr(cx, key))
-                    .on_click(Self::change(cx, move |f| f.grouped = group)),
-            );
-        }
+        let modes = library::choice_group(
+            "library-grouped-filter",
+            cx,
+            [(false, "library.flat"), (true, "library.grouped")].map(|(group, key)| {
+                let active = f.grouped == group;
+                (
+                    active,
+                    library::choice_tab(key, active, cx)
+                        .label(tr(cx, key))
+                        .on_click(Self::change(cx, move |f| f.grouped = group))
+                        .into_any_element(),
+                )
+            }),
+        );
         let sorts = [
             (Sort::Recent, "library.recent"),
             (Sort::Name, "library.name"),

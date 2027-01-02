@@ -4,8 +4,8 @@
 use super::*;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, ElementId, FontWeight, IntoElement, Label, MouseButton, RenderImage,
-    SurfaceLevels, div, h_flex, img, px, search_input, v_flex,
+    AnyElement, ElementId, IntoElement, Label, MouseButton, RenderImage, SurfaceLevels, div,
+    h_flex, img, px, search_input, v_flex,
 };
 
 const PALETTE_RENDER_LIMIT: usize = 400;
@@ -14,10 +14,28 @@ const PALETTE_ICON: f32 = 20.;
 impl RecipeGenerator {
     pub(super) fn palette_section(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let levels = SurfaceLevels::current(cx);
-        let tabs = h_flex()
-            .gap_1()
-            .child(self.tab_button(PaletteTab::Items, "recipe-generator.items", cx))
-            .child(self.tab_button(PaletteTab::Tags, "recipe-generator.tags", cx));
+        let tabs = axlauncher_ui::library::choice_group_fill(
+            "recipe-palette-tabs",
+            cx,
+            [
+                (PaletteTab::Items, "recipe-generator.items"),
+                (PaletteTab::Tags, "recipe-generator.tags"),
+            ]
+            .map(|(tab, key)| {
+                let active = self.palette_tab == tab;
+                (
+                    active,
+                    axlauncher_ui::library::choice_tab(("recipe-tab", tab as usize), active, cx)
+                        .w_full()
+                        .h(px(28.))
+                        .px_2()
+                        .text_xs()
+                        .label(tr(cx, key))
+                        .on_click(cx.listener(move |this, _, _, cx| this.select_tab(tab, cx)))
+                        .into_any_element(),
+                )
+            }),
+        );
         let search = search_input(&self.inputs.search, false, false, cx)
             .id("recipe-search")
             .aria_label(tr(cx, "recipe-generator.search"))
@@ -31,7 +49,7 @@ impl RecipeGenerator {
             .flex_1()
             .min_w_0()
             .min_h_0()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(levels.border)
             .bg(levels.card)
@@ -43,27 +61,6 @@ impl RecipeGenerator {
                 "recipe-palette",
                 v_flex().gap_1().child(content),
             )))
-            .into_any_element()
-    }
-
-    fn tab_button(&self, tab: PaletteTab, key: &'static str, cx: &Context<'_, Self>) -> AnyElement {
-        let active = self.palette_tab == tab;
-        div()
-            .id(("recipe-tab", tab as usize))
-            .flex_1()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .cursor_pointer()
-            .text_xs()
-            .text_center()
-            .when(active, |tab| {
-                tab.bg(cx.theme().primary.opacity(0.16))
-                    .text_color(cx.theme().primary)
-                    .font_weight(FontWeight::BOLD)
-            })
-            .on_click(cx.listener(move |this, _, _, cx| this.select_tab(tab, cx)))
-            .child(tr(cx, key))
             .into_any_element()
     }
 

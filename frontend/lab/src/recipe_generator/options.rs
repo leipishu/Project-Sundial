@@ -52,7 +52,7 @@ impl RecipeGenerator {
         v_flex()
             .p_3()
             .gap_2()
-            .rounded_xl()
+            .rounded(axlauncher_ui::CARD_RADIUS)
             .border_1()
             .border_color(levels.border)
             .bg(levels.card)
