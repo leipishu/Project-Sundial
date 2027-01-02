@@ -142,7 +142,6 @@ fn macos_fullscreen_controls(
         .child(
             Button::new("shell-close")
                 .ghost()
-                .rounded_full()
                 .icon(IconName::WindowClose)
                 .accessibility_label(close_label)
                 .tooltip(close_label)
@@ -151,7 +150,6 @@ fn macos_fullscreen_controls(
         .child(
             Button::new("shell-exit-fullscreen")
                 .ghost()
-                .rounded_full()
                 .icon(IconName::WindowRestore)
                 .accessibility_label(exit_fullscreen_label)
                 .tooltip(exit_fullscreen_label)
@@ -324,7 +322,6 @@ fn caption_button(control: Control, cx: &App) -> AnyElement {
     let tone = crate::rgb(crate::Palette::active(cx).icon_button_foreground);
     div()
         .id(control.id())
-        .group(control.id())
         .debug_selector(move || control.id().into())
         .flex()
         .items_center()
@@ -333,6 +330,7 @@ fn caption_button(control: Control, cx: &App) -> AnyElement {
         .h_full()
         .flex_shrink_0()
         .text_color(tone)
+        .hover(move |style| style.bg(hover_bg).text_color(hover_fg))
         .when(cfg!(target_os = "windows"), |button| {
             button.window_control_area(control.area())
         })
@@ -351,16 +349,7 @@ fn caption_button(control: Control, cx: &App) -> AnyElement {
                     }
                 })
         })
-        .child(
-            h_flex()
-                .size(crate::BUTTON_HEIGHT)
-                .rounded_full()
-                .justify_center()
-                .group_hover(control.id(), move |style| {
-                    style.bg(hover_bg).text_color(hover_fg)
-                })
-                .child(Icon::new(control.icon()).size(CONTROL_ICON)),
-        )
+        .child(Icon::new(control.icon()).size(CONTROL_ICON))
         .into_any_element()
 }
 

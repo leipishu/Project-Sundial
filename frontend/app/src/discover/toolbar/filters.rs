@@ -203,6 +203,7 @@ impl Discover {
     ) -> Button {
         let selected = self.filters.tags[index];
         pill(slug, selected, cx)
+            .rounded_full()
             .label(label)
             .toggled(selected)
             .on_click(cx.listener(move |view, _, window, cx| {
@@ -280,7 +281,10 @@ impl Discover {
             label.into()
         };
         space.reserve(label.clone(), MENU_EXTRA);
-        let button = pill(id, count > 0, cx).label(label).dropdown_caret(true);
+        let button = pill(id, count > 0, cx)
+            .rounded_full()
+            .label(label)
+            .dropdown_caret(true);
         ChoiceMenu::popup(
             id,
             button,

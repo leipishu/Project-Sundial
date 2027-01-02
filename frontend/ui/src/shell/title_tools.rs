@@ -28,11 +28,14 @@ const PILL_LINE: Pixels = px(20.);
 const COUNT_SIZE: Pixels = px(20.);
 const COUNT_TEXT: Pixels = px(12.);
 const COUNT_LIMIT: usize = 99;
-const CAPSULE_START: Pixels = px(6.);
-const CAPSULE_END: Pixels = px(11.);
+const CAPSULE_RADIUS: Pixels = tokens::CONTROL_RADIUS;
+const CAPSULE_START: Pixels = px(5.);
+const CAPSULE_END: Pixels = px(10.);
 const CAPSULE_AVATAR: Pixels = px(24.);
 const CAPSULE_NAME_MAX: Pixels = px(140.);
 const CAPSULE_CHEVRON: Pixels = px(14.);
+
+const CAPSULE_BORDER: Pixels = px(1.);
 
 impl TitleAccount {
     pub const AVATAR_RADIUS: Pixels = crate::tokens::PLAYER_AVATAR_RADIUS;
@@ -45,7 +48,8 @@ impl TitleAccount {
                 + CAPSULE_END
                 + CAPSULE_AVATAR
                 + CAPSULE_CHEVRON
-                + PILL_GAP * 2.,
+                + PILL_GAP * 2.
+                + CAPSULE_BORDER * 2.,
             requires_label: false,
         }
     }
@@ -294,7 +298,7 @@ impl RenderOnce for AccountCapsule {
             })
             .read(cx)
             .clone();
-        let focused = focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+        let focused = focus.contains_focused(window, cx);
         let over = *hovered.read(cx);
         let hover = title_reveal("title-account-tint", over, window, cx);
         let open = title_reveal("title-account-open", self.open, window, cx);
@@ -307,7 +311,7 @@ impl RenderOnce for AccountCapsule {
         let colors = Palette::active(cx);
         let theme = cx.theme();
         let reveal = self.slot.reveal;
-        let inset = (TOOL_HEIGHT - CAPSULE_AVATAR) / 2.;
+        let inset = (TOOL_HEIGHT - CAPSULE_AVATAR) / 2. - CAPSULE_BORDER;
         h_flex()
             .id("account-capsule")
             .debug_selector(|| "account-capsule".into())
@@ -322,17 +326,14 @@ impl RenderOnce for AccountCapsule {
             .pr(inset + (CAPSULE_END - inset) * reveal)
             .gap(PILL_GAP * reveal)
             .flex_shrink_0()
-            .rounded_full()
-            .bg(if theme.is_dark() {
-                crate::surfaces::chrome_fill(hover.max(active))
-            } else {
+            .rounded(CAPSULE_RADIUS)
+            .bg(theme.title_bar.blend(theme.secondary_hover.opacity(hover)))
+            .border_1()
+            .border_color(
                 theme
-                    .secondary
-                    .blend(theme.secondary_hover.opacity(hover.max(active)))
-            })
-            .when(focused, |row| {
-                row.shadow(crate::surfaces::focus_shadows(cx))
-            })
+                    .title_bar_border
+                    .blend(theme.primary.opacity(if focused { 1. } else { active })),
+            )
             .child(
                 h_flex()
                     .size(CAPSULE_AVATAR)
