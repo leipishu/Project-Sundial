@@ -5,8 +5,9 @@ use axlauncher_core::desktop::settings::{MaximumHeap, MemoryAllocation};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, App, AsyncWindowContext, Button, ButtonVariants, ClickEvent, Context, Disableable,
-    Entity, InputEvent, InputState, IntoElement, Label, NumberInput, RadioGroup, Render, Slider,
-    SliderEvent, SliderState, WeakEntity, Window, WindowExt, h_flex, open_quiet_dialog, v_flex,
+    Entity, InputEvent, InputState, IntoElement, Label, RadioGroup, Render, SliderEvent,
+    SliderState, WeakEntity, Window, WindowExt, h_flex, open_quiet_dialog, quiet_number_input,
+    quiet_slider, v_flex,
 };
 
 use crate::i18n::{interpolate, tr};
@@ -220,7 +221,7 @@ impl MemoryEditor {
             .flex_1()
             .gap_1()
             .child(
-                Slider::new(&self.slider)
+                quiet_slider(&self.slider)
                     .disabled(self.blocked())
                     .accessibility_label(tr(cx, "settings.memory.editor.slider-name")),
             )
@@ -247,7 +248,7 @@ impl MemoryEditor {
             )
             .child(scale)
             .child(
-                NumberInput::new(&self.input)
+                quiet_number_input(&self.input, cx)
                     .disabled(self.blocked())
                     .stepper(false)
                     .w_24()

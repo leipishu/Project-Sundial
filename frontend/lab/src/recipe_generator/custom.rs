@@ -5,7 +5,7 @@ use super::*;
 use axlauncher_recipe::{CustomItem, TagEntryKind};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    AnyElement, FontWeight, IconName, IntoElement, Label, SurfaceLevels, Textarea, h_flex,
+    AnyElement, FontWeight, IconName, IntoElement, Label, SurfaceLevels, h_flex, quiet_textarea,
     secondary_button, square_icon_button, text_input, v_flex,
 };
 
@@ -203,7 +203,7 @@ impl RecipeGenerator {
             .id("custom-tag-id")
             .aria_label(tr(cx, "recipe-generator.custom.tag-id"))
             .w_full();
-        let values = Textarea::new(&self.inputs.custom_tag_values)
+        let values = quiet_textarea(&self.inputs.custom_tag_values, cx)
             .accessibility_id("custom-tag-values")
             .aria_label(tr(cx, "recipe-generator.custom.tag-values"))
             .w_full();

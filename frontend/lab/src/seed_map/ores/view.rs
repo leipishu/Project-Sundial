@@ -8,8 +8,8 @@ use axlauncher_core::desktop::{seed_history::SeedEntry, seed_map::ores::OreKind}
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, AppContext, CheckboxState, Context, Entity, Label, SliderEvent,
-    SliderState, SurfaceLevels, Window, div, h_flex, img, px, quiet_checkbox, quiet_tooltip,
-    v_flex,
+    SliderState, SurfaceLevels, Window, div, h_flex, img, px, quiet_checkbox, quiet_slider,
+    quiet_tooltip, v_flex,
 };
 
 const TOGGLE_SIDE: f32 = 40.;
@@ -250,7 +250,7 @@ impl SeedMap {
                 .child(
                     div()
                         .flex_1()
-                        .child(axlauncher_ui::Slider::new(slider).accessibility_label(tr(cx, key))),
+                        .child(quiet_slider(slider).accessibility_label(tr(cx, key))),
                 )
         };
         Some(

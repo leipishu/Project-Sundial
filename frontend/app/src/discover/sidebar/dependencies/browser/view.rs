@@ -4,7 +4,7 @@
 use super::{Browser, RelationKind, Resolution, style, tr};
 use axlauncher_ui::{
     ActiveTheme, Button, ButtonVariants, Context, DesignIcon, Div, IntoElement, QuietSwitch,
-    Render, Sizable, Slider, Window, div, h_flex, prelude::*, search_input, v_flex,
+    Render, Sizable, Window, div, h_flex, prelude::*, quiet_slider, search_input, v_flex,
 };
 
 impl Browser {
@@ -20,7 +20,7 @@ impl Browser {
                     .id("graph-depth")
                     .debug_selector(|| "graph-depth".into())
                     .w_24()
-                    .child(Slider::new(&self.slider).accessibility_label(label)),
+                    .child(quiet_slider(&self.slider).accessibility_label(label)),
             )
             .child(div().w_4().child(self.depth(cx).to_string()))
             .child(div().flex_1().min_w_0())

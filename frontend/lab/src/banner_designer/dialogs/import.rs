@@ -8,9 +8,9 @@ use axlauncher_core::desktop::banner_designer::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, AsyncApp, Context, DesignIcon, DialogFooter, Div, QuietDialog, SurfaceLevels,
-    Textarea, WeakEntity, Window, WindowExt, choose_file, div, h_flex, open_quiet_dialog,
-    primary_button, px, relative, secondary_button, v_flex,
+    ActiveTheme, App, AsyncApp, Context, DesignIcon, DialogFooter, Div, QuietDialog, WeakEntity,
+    Window, WindowExt, choose_file, div, h_flex, open_quiet_dialog, primary_button, px,
+    quiet_textarea, relative, secondary_button, v_flex,
 };
 
 impl BannerDesigner {
@@ -144,7 +144,6 @@ impl BannerDesigner {
 
 impl BannerDesigner {
     fn import_body(this: &Self, cx: &App) -> Div {
-        let surfaces = SurfaceLevels::current(cx);
         let description = tr(cx, "banner-designer.import.description");
         let mut body = v_flex()
             .gap_3()
@@ -155,20 +154,13 @@ impl BannerDesigner {
                     .child(description),
             )
             .child(
-                div()
-                    .w_full()
-                    .h(px(160.))
-                    .rounded_md()
-                    .border_1()
-                    .border_color(surfaces.border)
-                    .bg(surfaces.raised)
-                    .child(
-                        Textarea::new(&this.import_text)
-                            .accessibility_id("banner-import-text")
-                            .aria_label(description)
-                            .w_full()
-                            .h(relative(1.)),
-                    ),
+                div().w_full().h(px(160.)).child(
+                    quiet_textarea(&this.import_text, cx)
+                        .accessibility_id("banner-import-text")
+                        .aria_label(description)
+                        .w_full()
+                        .h(relative(1.)),
+                ),
             );
         if let Some(message) = &this.import_error {
             body = body.child(

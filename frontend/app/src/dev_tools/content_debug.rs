@@ -6,8 +6,8 @@ use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, App, Axis, Button, Context, DragMoveEvent, Entity, FocusHandle, GroupBox,
     HandleEdge, Input, InputState, IntoElement, KeyDownEvent, Label, MouseButton, MouseDownEvent,
-    Pixels, RadioGroup, Render, Sizable, Textarea, TextareaState, Window, div, h_flex, relative,
-    rems, resize_handle, v_flex,
+    Pixels, RadioGroup, Render, Sizable, TextareaState, Window, div, h_flex, quiet_textarea,
+    relative, rems, resize_handle, v_flex,
 };
 use url::Url;
 
@@ -136,7 +136,7 @@ impl ContentDebug {
             })
             .child(
                 div().flex_1().min_h_0().child(
-                    Textarea::new(&self.source)
+                    quiet_textarea(&self.source, cx)
                         .accessibility_id("content-source")
                         .aria_label("Document source")
                         .w_full()

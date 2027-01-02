@@ -9,6 +9,8 @@ use syn::visit::{self, Visit};
 use syn::{Expr, ExprCall, ExprLit, ExprMethodCall, ExprStruct, FieldValue, Lit, LitBool, Member};
 
 const WORKSPACE_ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+const KIT_RING_DISABLED_SITES: [(&str, &str); 1] =
+    [("frontend/ui/src/controls/button.rs", "render")];
 const RAW_DIALOG_SITES: [(&str, &str); 3] = [
     ("frontend/ui/src/overlays.rs", "open_quiet_dialog"),
     ("frontend/ui/src/overlays.rs", "open_quiet_confirmation"),
@@ -152,6 +154,23 @@ fn clipping_on_focusable_helpers_is_an_offence() {
 }
 
 #[test]
+fn framework_focus_ring_is_disabled_only_inside_wrappers() {
+    let source = "fn other() { let _ = Button::new(id).focus_ring(false); }";
+    let parsed = syn::parse_file(source).expect("parse snippet");
+    for file in [
+        "frontend/app/src/example.rs",
+        "frontend/ui/src/controls/button.rs",
+    ] {
+        let offences = offences_in(file, &parsed);
+        assert_eq!(offences.len(), 1, "{file}: {offences:?}");
+    }
+    let source = "fn render() { let _ = Button::new(id).focus_ring(false); }";
+    let parsed = syn::parse_file(source).expect("parse snippet");
+    let offences = offences_in("frontend/ui/src/controls/button.rs", &parsed);
+    assert!(offences.is_empty(), "{offences:?}");
+}
+
+#[test]
 fn raw_dialog_outside_helper_functions_is_an_offence() {
     let source =
         "fn sneaky(window: &mut Window, cx: &mut App) { window.open_dialog(cx, |_, _, _| {}); }";
@@ -256,6 +275,11 @@ impl FocusRingVisitor<'_> {
             && RAW_DIALOG_SITES.contains(&(self.file, self.functions[0].as_str()))
     }
 
+    fn kit_ring_disabled_allowed(&self) -> bool {
+        self.functions.len() == 1
+            && KIT_RING_DISABLED_SITES.contains(&(self.file, self.functions[0].as_str()))
+    }
+
     fn check_raw_dialog(&mut self, name: &str, line: usize) {
         if !self.raw_dialog_allowed() && RAW_DIALOG_METHODS.contains(&name) {
             self.offence(line, &format!("{name}() bypasses the quiet dialog helpers"));
@@ -290,8 +314,14 @@ impl<'ast> Visit<'ast> for FocusRingVisitor<'_> {
     fn visit_expr_method_call(&mut self, node: &'ast ExprMethodCall) {
         let method = node.method.to_string();
         let line = node.method.span().start().line;
-        if method == "focus_ring" && has_false_argument(&node.args) {
-            self.offence(line, "focus_ring(false) disables keyboard focus feedback");
+        if method == "focus_ring"
+            && has_false_argument(&node.args)
+            && !self.kit_ring_disabled_allowed()
+        {
+            self.offence(
+                line,
+                "focus_ring(false) is reserved for app wrappers that draw their own focus ring",
+            );
         }
         if CLIPPING_METHODS.contains(&method.as_str()) && chain_is_focusable(&node.receiver) {
             self.offence(

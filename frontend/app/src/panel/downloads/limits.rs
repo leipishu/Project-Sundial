@@ -7,7 +7,7 @@ use axlauncher_core::desktop::settings::{SettingsCommandError, SettingsRequest, 
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, Context, DesignIcon, Disableable, Entity, InputEvent, InputState,
-    Label, NumberInput, NumberInputEvent, StepAction, Window, library, v_flex,
+    Label, NumberInputEvent, StepAction, Window, library, quiet_number_input, v_flex,
 };
 
 use super::RootView;
@@ -288,7 +288,7 @@ fn limit_field(
         .debug_selector(move || id.into())
         .w_48()
         .child(
-            NumberInput::new(input)
+            quiet_number_input(input, cx)
                 .accessibility_label(label)
                 .disabled(disabled),
         );

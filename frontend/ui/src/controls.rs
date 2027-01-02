@@ -6,11 +6,13 @@ mod button;
 mod code;
 mod color_picker;
 mod file_picker;
+mod focus;
 mod input;
 mod select;
 mod toggle;
 mod toolbar;
 mod tooltip;
+mod wrappers;
 
 #[cfg(test)]
 #[path = "../../../tests/frontend/ui/src/controls/accessibility.rs"]
@@ -20,6 +22,7 @@ pub use button::Button;
 pub use code::{code_block, code_tag, field_row};
 pub use color_picker::{ColorPicked, ColorPicker};
 pub use file_picker::{choose_directory, choose_file, choose_save_path};
+pub(crate) use focus::{keyboard_focused, ring_shadows, soft_ring_shadows};
 pub(crate) use input::menu_search_box;
 pub use input::{TextField, search_input, text_input};
 use select::SelectSurface;
@@ -30,6 +33,9 @@ pub use toolbar::{
     toolbar_surface,
 };
 pub use tooltip::quiet_tooltip;
+pub use wrappers::{
+    QuietNumberInput, QuietSlider, QuietTextarea, quiet_number_input, quiet_slider, quiet_textarea,
+};
 
 use gpui_kit::{
     base::LogicalStyledExt, component::button::ButtonCustomVariant, prelude::FluentBuilder,

@@ -12,8 +12,8 @@ use axlauncher_core::desktop::downloads::{
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, Button, Context, Disableable, ElementId, Entity, Focusable,
-    IntoElement, Label, Pagination, Render, Sizable, Textarea, TextareaState, Window, div, h_flex,
-    v_flex,
+    IntoElement, Label, Pagination, Render, Sizable, TextareaState, Window, div, h_flex,
+    quiet_textarea, v_flex,
 };
 use tokio::sync::mpsc;
 
@@ -239,7 +239,7 @@ impl BatchDebug {
             .gap_2()
             .child(Label::new(tr(cx, "download-debug.batch.label")).text_sm())
             .child(
-                Textarea::new(&self.input)
+                quiet_textarea(&self.input, cx)
                     .accessibility_id("download-batch-urls")
                     .aria_label(tr(cx, "download-debug.batch.hint"))
                     .w_full()

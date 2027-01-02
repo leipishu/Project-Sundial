@@ -81,7 +81,8 @@ impl RenderOnce for QuietSwitch {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let track = self.track(!self.disabled && focus.is_focused(window), window, cx);
+        let focused = !self.disabled && crate::controls::keyboard_focused(&focus, window);
+        let track = self.track(focused, window, cx);
         let caption = self
             .label_visible
             .then(|| caption(self.label.clone(), self.disabled, cx));
@@ -167,7 +168,7 @@ impl QuietSwitch {
                     .active(move |track| track.bg(pressed).border_color(pressed))
             })
             .when(focused, |track| {
-                track.shadow(crate::surfaces::focus_shadows(cx))
+                track.shadow(crate::surfaces::quiet_focus_shadows(cx))
             })
             .child(
                 SwitchThumb::new(self.checked)
@@ -248,9 +249,10 @@ fn checkbox_control(
                 .border_1()
                 .border_color(disabled_color(theme.muted_foreground, disabled))
         })
-        .when(!disabled && focus.is_focused(window), |indicator| {
-            indicator.shadow(crate::surfaces::focus_shadows(cx))
-        })
+        .when(
+            !disabled && crate::controls::keyboard_focused(&focus, window),
+            |indicator| indicator.shadow(crate::surfaces::quiet_focus_shadows(cx)),
+        )
         .when(state == CheckboxState::Checked, |indicator| {
             indicator.child(
                 Icon::new(IconName::Check)

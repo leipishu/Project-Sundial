@@ -145,11 +145,11 @@ pub(crate) fn tile_background(selected: bool, hover: f32, cx: &App) -> crate::Ba
 }
 
 pub(crate) fn focus_shadows(cx: &App) -> Vec<BoxShadow> {
-    let band = |color, spread| BoxShadow::new(px(0.), px(0.), color).spread_radius(spread);
-    vec![
-        band(cx.theme().ring, tokens::FOCUS_WIDTH * 2.),
-        band(cx.theme().background, tokens::FOCUS_WIDTH),
-    ]
+    crate::controls::ring_shadows(cx)
+}
+
+pub(crate) fn quiet_focus_shadows(cx: &App) -> Vec<BoxShadow> {
+    crate::controls::soft_ring_shadows(cx)
 }
 
 fn shadow(color: u32, y: f32, blur: f32, spread: f32) -> BoxShadow {

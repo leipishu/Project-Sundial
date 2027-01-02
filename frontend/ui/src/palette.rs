@@ -60,6 +60,7 @@ impl Palette {
         let config = Rc::new(config);
         Theme::update(cx, |theme| {
             theme.apply_config(&config);
+            theme.focus_ring = false;
             theme.motion.duration_fast = motion_tokens::HOVER_DURATION;
             theme.motion.duration_normal = motion_tokens::PAGE_SLIDE;
             theme.motion.duration_slow = motion_tokens::HORIZONTAL_SLIDE;

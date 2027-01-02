@@ -4,8 +4,8 @@
 use super::*;
 use axlauncher_ui::{
     ActiveTheme, DesignIcon, Div, ExternalPaths, FontWeight, Icon, IconName, PageLayout, Render,
-    Sizable, Slider, SurfaceLevels, div, h_flex, kit::component::spinner::Spinner, prelude::*, px,
-    square_icon_button, v_flex,
+    Sizable, SurfaceLevels, div, h_flex, kit::component::spinner::Spinner, prelude::*, px,
+    quiet_slider, square_icon_button, v_flex,
 };
 
 impl Workshop {
@@ -36,7 +36,7 @@ impl Workshop {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(Slider::new(slider).accessibility_label(tr(cx, key))),
+                    .child(quiet_slider(slider).accessibility_label(tr(cx, key))),
             )
             .child(value)
             .child(

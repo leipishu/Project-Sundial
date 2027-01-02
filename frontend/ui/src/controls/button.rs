@@ -365,9 +365,10 @@ impl RenderOnce for Button {
             let ink = crate::rgb(crate::Palette::active(cx).disabled);
             content.icon_color = Some(ink.into());
             self.inner = self.inner.bg(cx.theme().secondary).text_color(ink);
-        } else if !content.disabled && self.inner.is_focus_ring_enabled() {
+        } else {
             self.inner = self
                 .inner
+                .focus_ring(false)
                 .focus_visible(|style| style.shadow(crate::surfaces::focus_shadows(cx)));
         }
         self.inner = content.apply(self.inner, cx.theme().is_dark());
