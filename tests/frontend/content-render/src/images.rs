@@ -29,7 +29,7 @@ mod retention;
 #[test]
 fn skeleton_pulses_without_varying_size_or_hue() {
     let Poll::Ready(image) =
-        pin!(make_skeleton(0x0a141ec8)).poll(&mut Context::from_waker(Waker::noop()))
+        pin!(make_skeleton(0x0a141ec8, true)).poll(&mut Context::from_waker(Waker::noop()))
     else {
         panic!("the skeleton has no async dependencies");
     };

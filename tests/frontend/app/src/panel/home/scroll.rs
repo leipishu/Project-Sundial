@@ -44,6 +44,7 @@ fn wheel_steps_cross_the_news_heading_in_both_directions() {
 
 #[test]
 fn a_glide_starts_fast_and_lands_exactly() {
+    let ease = axlauncher_ui::motion::ease_out;
     assert_eq!(ease(0.), 0.);
     assert_eq!(ease(1.), 1.);
     assert!(ease(0.5) > 0.5);

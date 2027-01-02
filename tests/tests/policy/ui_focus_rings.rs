@@ -71,6 +71,20 @@ const FOCUSABLE_ROOTS: [&str; 41] = [
 const RAW_DIALOG_METHODS: [&str; 2] = ["open_dialog", "open_alert_dialog"];
 const WRAPPED_KIT_CONTROLS: [&str; 5] = ["Input", "Textarea", "NumberInput", "Slider", "Checkbox"];
 
+fn bypassed_control(path: &syn::Path, file: &str) -> Option<String> {
+    let mut segments = path.segments.iter().rev();
+    let new = segments.next()?;
+    let control = segments.next()?;
+    let control = control.ident.to_string();
+    if new.ident != "new"
+        || !WRAPPED_KIT_CONTROLS.contains(&control.as_str())
+        || file.starts_with("frontend/ui/")
+    {
+        return None;
+    }
+    Some(control)
+}
+
 #[test]
 fn frontend_controls_keep_outward_focus_rings() {
     let root = Path::new(WORKSPACE_ROOT).join("frontend");
@@ -345,25 +359,13 @@ impl<'ast> Visit<'ast> for FocusRingVisitor<'_> {
     }
 
     fn visit_expr_call(&mut self, node: &'ast ExprCall) {
-        if let Expr::Path(path) = &*node.func {
-            let segments = &path.path.segments;
-            let last = segments.last().map(|segment| segment.ident.to_string());
-            let previous = segments
-                .iter()
-                .rev()
-                .nth(1)
-                .map(|segment| segment.ident.to_string());
-            if let (Some(control), Some(new)) = (previous, last) {
-                if new == "new"
-                    && WRAPPED_KIT_CONTROLS.contains(&control.as_str())
-                    && !self.file.starts_with("frontend/ui/")
-                {
-                    self.offence(
-                        path.path.segments[0].ident.span().start().line,
-                        &format!("{control}::new bypasses the shared frontend/ui wrapper"),
-                    );
-                }
-            }
+        if let Expr::Path(path) = &*node.func
+            && let Some(control) = bypassed_control(&path.path, self.file)
+        {
+            self.offence(
+                path.path.segments[0].ident.span().start().line,
+                &format!("{control}::new bypasses the shared frontend/ui wrapper"),
+            );
         }
         let called = match &*node.func {
             Expr::Path(path) => path.path.segments.last().map(|segment| &segment.ident),

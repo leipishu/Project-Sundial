@@ -3,7 +3,7 @@
 
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    App, Icon, IconName, IntoElement, NoticeKind, empty_state, h_flex, notice, v_flex,
+    App, Icon, IconName, IntoElement, NoticeKind, empty_state, h_flex, notice, px, v_flex,
 };
 
 use super::tr;
@@ -17,13 +17,9 @@ pub(super) fn render_states(cx: &App) -> impl IntoElement + use<> {
             .flex_wrap()
             .child(
                 v_flex().flex_1().min_w(px(280.)).child(
-                    empty_state(
-                        Icon::new(IconName::FileText),
-                        title.clone(),
-                        description.clone(),
-                    )
-                    .compact()
-                    .framed(cx),
+                    empty_state(Icon::new(IconName::FileText), title, description)
+                        .compact()
+                        .framed(cx),
                 ),
             )
             .child(

@@ -190,6 +190,11 @@ impl Render for RenameEditor {
         let destination =
             (matches!(folder, Ok(Some(_))) || self.minecraft && folder.is_ok()).then_some(name);
         let error = self.error.as_ref().or_else(|| folder.as_ref().err());
+        let folder_state = if self.rename_folder {
+            CheckboxState::Checked
+        } else {
+            CheckboxState::Unchecked
+        };
         v_flex()
             .gap_3()
             .child(
@@ -208,11 +213,7 @@ impl Render for RenameEditor {
                     quiet_checkbox(
                         "instance-rename-folder",
                         "Also rename the instance folder",
-                        if self.rename_folder {
-                            CheckboxState::Checked
-                        } else {
-                            CheckboxState::Unchecked
-                        },
+                        folder_state,
                         self.saving,
                         window,
                         cx,

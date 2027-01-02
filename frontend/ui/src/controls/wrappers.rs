@@ -259,19 +259,33 @@ impl Styled for QuietSlider {
     }
 }
 
+struct SliderTrackSpec<'a> {
+    percentage: &'a std::ops::Range<f32>,
+    is_range: bool,
+    fill: Hsla,
+    track: Hsla,
+    radius: crate::Pixels,
+    start_thumb: Option<SliderThumb>,
+    end_thumb: SliderThumb,
+}
+
 impl QuietSlider {
-    fn thumb<F>(
+    fn focus_handle(&self, window: &mut Window, cx: &mut App) -> FocusHandle {
+        let entity_id = self.state.entity_id();
+        window
+            .use_keyed_state(("slider-focus", entity_id), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone()
+    }
+
+    fn thumb(
         &self,
         position: crate::DefiniteLength,
         start: bool,
         fill: Hsla,
         focused: bool,
         cx: &App,
-        ring: F,
-    ) -> SliderThumb
-    where
-        F: FnOnce(SliderThumb) -> SliderThumb,
-    {
+    ) -> SliderThumb {
         let theme = cx.theme();
         let axis = self.axis;
         let thumb_side = tokens::SLIDER_THUMB;
@@ -304,7 +318,6 @@ impl QuietSlider {
         } else {
             thumb.bg(fill.opacity(0.5)).p(px(1.))
         };
-        let thumb = ring(thumb);
         let thumb = if focused {
             thumb.shadow(crate::surfaces::quiet_focus_shadows(cx))
         } else {
@@ -322,6 +335,61 @@ impl QuietSlider {
                 }),
         )
     }
+
+    fn track(&self, spec: SliderTrackSpec<'_>, cx: &App) -> impl IntoElement + use<> {
+        let SliderTrackSpec {
+            percentage,
+            is_range,
+            fill,
+            track,
+            radius,
+            start_thumb,
+            end_thumb,
+        } = spec;
+        let (bar_start, bar_end) = if self.reverse && !is_range {
+            (relative(percentage.end), relative(0.))
+        } else {
+            (relative(percentage.start), relative(1. - percentage.end))
+        };
+        let track_corners = Corners::all(radius);
+        SliderTrack::new(&self.state)
+            .axis(self.axis)
+            .disabled(self.disabled)
+            .flex()
+            .when(self.axis.is_horizontal(), |this| {
+                this.items_center().h(tokens::SLIDER_THUMB).w_full()
+            })
+            .when(self.axis.is_vertical(), |this| {
+                this.justify_center().w(tokens::SLIDER_THUMB).h_full()
+            })
+            .flex_shrink_0()
+            .child(
+                SliderIndicator::new(&self.state)
+                    .relative()
+                    .when(self.axis.is_horizontal(), |this| {
+                        this.w_full().h(tokens::SLIDER_TRACK_HEIGHT)
+                    })
+                    .when(self.axis.is_vertical(), |this| {
+                        this.h_full().w(tokens::SLIDER_TRACK_HEIGHT)
+                    })
+                    .bg(track)
+                    .corner_radii(track_corners)
+                    .child(
+                        div()
+                            .absolute()
+                            .when(self.axis.is_horizontal(), |this| {
+                                this.h_full().inset_s(bar_start, cx).inset_e(bar_end, cx)
+                            })
+                            .when(self.axis.is_vertical(), |this| {
+                                this.w_full().bottom(bar_start).top(bar_end)
+                            })
+                            .bg(fill)
+                            .rounded_full(),
+                    )
+                    .children(start_thumb)
+                    .child(end_thumb),
+            )
+    }
 }
 
 impl RenderOnce for QuietSlider {
@@ -330,16 +398,7 @@ impl RenderOnce for QuietSlider {
             let state = self.state.read(cx);
             (state.value().is_range(), state.percentage())
         };
-        let (bar_start, bar_end) = if self.reverse && !is_range {
-            (relative(percentage.end), relative(0.))
-        } else {
-            (relative(percentage.start), relative(1. - percentage.end))
-        };
-        let entity_id = self.state.entity_id();
-        let focus_handle = window
-            .use_keyed_state(("slider-focus", entity_id), cx, |_, cx| cx.focus_handle())
-            .read(cx)
-            .clone();
+        let focus_handle = self.focus_handle(window, cx);
         let theme = cx.theme();
         let colors = Palette::active(cx);
         let fill: Hsla = if self.disabled {
@@ -354,20 +413,21 @@ impl RenderOnce for QuietSlider {
         } else {
             tokens::SLIDER_TRACK_HEIGHT / 2.
         };
-        let track_corners = Corners::all(radius);
-        let end_thumb = self.thumb(
-            relative(percentage.end),
-            false,
-            fill,
-            focused,
+        let end_thumb = self.thumb(relative(percentage.end), false, fill, focused, cx);
+        let start_thumb =
+            is_range.then(|| self.thumb(relative(percentage.start), true, fill, false, cx));
+        let inner = self.track(
+            SliderTrackSpec {
+                percentage: &percentage,
+                is_range,
+                fill,
+                track,
+                radius,
+                start_thumb,
+                end_thumb,
+            },
             cx,
-            |thumb| thumb,
         );
-        let start_thumb = is_range.then(|| {
-            self.thumb(relative(percentage.start), true, fill, false, cx, |thumb| {
-                thumb
-            })
-        });
         BaseSlider::new(&self.state)
             .axis(self.axis)
             .disabled(self.disabled)
@@ -390,45 +450,7 @@ impl RenderOnce for QuietSlider {
             .when(self.axis.is_horizontal(), |this| this.w_full())
             .refine_style(&self.style)
             .text_color(theme.foreground)
-            .child(
-                SliderTrack::new(&self.state)
-                    .axis(self.axis)
-                    .disabled(self.disabled)
-                    .flex()
-                    .when(self.axis.is_horizontal(), |this| {
-                        this.items_center().h(tokens::SLIDER_THUMB).w_full()
-                    })
-                    .when(self.axis.is_vertical(), |this| {
-                        this.justify_center().w(tokens::SLIDER_THUMB).h_full()
-                    })
-                    .flex_shrink_0()
-                    .child(
-                        SliderIndicator::new(&self.state)
-                            .relative()
-                            .when(self.axis.is_horizontal(), |this| {
-                                this.w_full().h(tokens::SLIDER_TRACK_HEIGHT)
-                            })
-                            .when(self.axis.is_vertical(), |this| {
-                                this.h_full().w(tokens::SLIDER_TRACK_HEIGHT)
-                            })
-                            .bg(track)
-                            .corner_radii(track_corners)
-                            .child(
-                                div()
-                                    .absolute()
-                                    .when(self.axis.is_horizontal(), |this| {
-                                        this.h_full().inset_s(bar_start, cx).inset_e(bar_end, cx)
-                                    })
-                                    .when(self.axis.is_vertical(), |this| {
-                                        this.w_full().bottom(bar_start).top(bar_end)
-                                    })
-                                    .bg(fill)
-                                    .rounded_full(),
-                            )
-                            .children(start_thumb)
-                            .child(end_thumb),
-                    ),
-            )
+            .child(inner)
     }
 }
 

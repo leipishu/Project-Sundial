@@ -214,6 +214,11 @@ impl RootView {
         cx: &Context<'_, Self>,
     ) -> Div {
         let mode = &self.library.filters;
+        let icon = if empty == "instances.empty" {
+            DesignIcon::Boxes
+        } else {
+            DesignIcon::Search
+        };
         layout
             .body()
             .gap_3()
@@ -224,11 +229,6 @@ impl RootView {
                     .text_color(cx.theme().danger)
             }))
             .when(count == 0, |list| {
-                let icon = if empty == "instances.empty" {
-                    DesignIcon::Boxes
-                } else {
-                    DesignIcon::Search
-                };
                 list.child(EmptyState::no_description(icon, tr(cx, empty)))
             })
             .child(motion::slide_section(
