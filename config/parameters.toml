@@ -4155,13 +4155,6 @@ value = "Duration::from_secs(1)"
 summary = "Delay before retrying a failed content index reload."
 
 [[parameter]]
-name = "INSTANCE_INSTALL_STACK_SIZE"
-owner = "frontend/app/src/panel/instances/creating.rs"
-kind = "number"
-value = "32 * 1024 * 1024"
-summary = "Stack reserved for the thread that installs a new instance."
-
-[[parameter]]
 name = "COPY_CONFIRMATION"
 owner = "frontend/app/src/panel/instances/crash_dialog/logs/search.rs"
 kind = "duration"
@@ -4174,6 +4167,13 @@ owner = "frontend/app/src/panel/instances/crash_dialog/logs/search.rs"
 kind = "duration"
 value = "Duration::from_millis(65)"
 summary = "Delay before filtering large crash logs."
+
+[[parameter]]
+name = "INSTANCE_INSTALL_STACK_SIZE"
+owner = "frontend/app/src/panel/instances/creating.rs"
+kind = "number"
+value = "32 * 1024 * 1024"
+summary = "Stack reserved for the thread that installs a new instance."
 
 [[parameter]]
 name = "FRESH_WINDOW"
