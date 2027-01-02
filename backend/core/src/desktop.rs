@@ -8,7 +8,9 @@ use tokio_util::{sync::CancellationToken, task::AbortOnDropHandle};
 
 #[path = "desktop/accounts/service.rs"]
 pub mod accounts;
-#[path = "ai_server.rs"]
+#[path = "ai/client.rs"]
+pub mod ai_client;
+#[path = "ai/server.rs"]
 pub mod ai_server;
 #[path = "bootstrap.rs"]
 pub mod bootstrap;
@@ -68,6 +70,8 @@ pub mod launching;
 pub mod loader_support;
 #[path = "desktop/modpacks/service.rs"]
 pub mod modpacks;
+#[path = "lab/recipe_generator.rs"]
+pub mod recipe_generator;
 #[path = "desktop/launching/rooms.rs"]
 pub mod rooms;
 #[path = "desktop/workspace_relocation.rs"]

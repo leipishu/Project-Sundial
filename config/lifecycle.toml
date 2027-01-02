@@ -390,9 +390,15 @@ status = "wired"
 residency = "transient"
 
 [[excluded]]
+name = "ai-client"
+modules = ["ai/client"]
+owner = "backend/core/src/ai/client.rs"
+reason = "Desktop AI inference facade re-exported by desktop.rs; it caches an HTTP transport per DNS mode in its own handle and owns no desktop events, background task or shutdown hook."
+
+[[excluded]]
 name = "ai-server"
-modules = ["ai_server"]
-owner = "backend/core/src/ai_server.rs"
+modules = ["ai/server"]
+owner = "backend/core/src/ai/server.rs"
 reason = "Desktop AI catalog facade re-exported by desktop.rs; it caches provider data and has no desktop events, cancellation or shutdown hook."
 
 [[excluded]]
@@ -418,6 +424,12 @@ name = "loader-support"
 modules = ["launching/loader_support.rs"]
 owner = "backend/core/src/desktop/launching/loader_support.rs"
 reason = "Pure adapter capability queries share no runtime state and own no desktop events or lifecycle hooks."
+
+[[excluded]]
+name = "recipe-generator"
+modules = ["lab/recipe_generator.rs"]
+owner = "backend/core/src/lab/recipe_generator.rs"
+reason = "Blocking recipe project persistence facade over State; it holds no runtime state, events or lifecycle hooks."
 
 [[excluded]]
 name = "schematic"
