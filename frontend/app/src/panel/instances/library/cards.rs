@@ -120,7 +120,7 @@ impl RootView {
         .tooltip(tr(cx, "instances.more"))
         .accessibility_label(tr(cx, "instances.more"))
         .size(axlauncher_ui::BUTTON_HEIGHT)
-        .rounded_full()
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
         .px_0();
         let view = cx.weak_entity();
         let label = tr(
@@ -199,7 +199,7 @@ impl RootView {
             .icon(glyph)
             .accessibility_label(format!("{} · {}", tr(cx, label), entry.name()))
             .label(tr(cx, label))
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .h(px(if large { 40. } else { 36. }))
             .min_w(px(if large { 115. } else { 84. }))
             .on_click(cx.listener(move |view, _, window, cx| {

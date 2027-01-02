@@ -6,7 +6,8 @@ use super::*;
 #[test]
 fn the_target_grows_with_its_name_up_to_the_reference_width() {
     assert_eq!(TARGET_MAX_WIDTH, px(320.));
-    assert_eq!((SEARCH_HEIGHT, SEARCH_RADIUS), (px(36.), px(18.)));
-    assert_eq!(KIND_HEIGHT, KIND_RADIUS * 2.);
+    assert_eq!((SEARCH_HEIGHT, SEARCH_RADIUS), (px(36.), px(10.)));
+    assert_eq!(KIND_HEIGHT, px(36.));
+    assert_eq!(KIND_RADIUS, px(10.));
     assert!(TARGET_ART < SEARCH_HEIGHT);
 }

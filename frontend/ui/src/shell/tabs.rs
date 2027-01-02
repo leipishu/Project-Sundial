@@ -224,7 +224,7 @@ fn segment(
     base_tab(spec, item.label, cx)
         .h(tokens::CONTROL_HEIGHT)
         .px(if capsule { px(12.) } else { SEGMENT_INSET })
-        .rounded_full()
+        .rounded(tokens::CONTROL_RADIUS)
         .when(selected, |tab| {
             let indicator = indicator.clone();
             tab.on_prepaint(move |bounds, _, _| indicator.set(Some(bounds)))
@@ -268,7 +268,7 @@ fn folder_tab(spec: TabSpec, item: Item, cx: &App) -> AnyElement {
     base_tab(spec, item.label, cx)
         .h(tokens::CONTROL_HEIGHT)
         .px(FOLDER_INSET)
-        .rounded_full()
+        .rounded(tokens::CONTROL_RADIUS)
         .when(selected, |tab| tab.bg(cx.theme().secondary))
         .when(
             selected && cx.theme().is_dark(),

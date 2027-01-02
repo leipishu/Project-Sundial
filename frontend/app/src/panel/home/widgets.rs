@@ -111,7 +111,7 @@ impl RootView {
             DesignIcon::Settings
         };
         library::button(key, library::Tone::Subtle, cx)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .px_4()
             .icon(icon)
             .label(tr(cx, key))
@@ -169,7 +169,7 @@ impl RootView {
         cx: &Context<'_, Self>,
     ) -> axlauncher_ui::Button {
         library::button(key, library::Tone::Normal, cx)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .when(
                 matches!(action, Edit::Move(..) | Edit::Resize(_) | Edit::Remove(_)),
                 |b| b.size(px(34.)).p_0().icon_size(px(16.)).content_gap(px(0.)),

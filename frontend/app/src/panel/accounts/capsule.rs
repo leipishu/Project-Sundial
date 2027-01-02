@@ -6,8 +6,8 @@ use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, Context, DesignIcon, Disableable, DismissEvent, Div, ElementId,
     Entity, EventEmitter, FocusHandle, Focusable, FontWeight, Icon, IntoElement, Render,
-    SurfaceLevels, Window, div, h_flex, img, library, px, title_popup, title_popup_detail,
-    title_popup_row, v_flex,
+    SurfaceLevels, TitleAccount, Window, div, h_flex, img, library, px, title_popup,
+    title_popup_detail, title_popup_row, v_flex,
 };
 
 use crate::i18n::tr;
@@ -292,9 +292,11 @@ fn avatar(
                 .size_full()
                 .justify_center()
                 .overflow_hidden()
-                .rounded_full()
+                .rounded(TitleAccount::AVATAR_RADIUS)
                 .bg(surfaces.raised)
-                .children(head.map(|head| img(head).size_full().rounded(AVATAR / 2.))),
+                .children(
+                    head.map(|head| img(head).size_full().rounded(TitleAccount::AVATAR_RADIUS)),
+                ),
         )
         .child(
             h_flex()

@@ -87,7 +87,7 @@ impl Discover {
             page_control(id, label, disabled, cx).child(Icon::new(IconName::ChevronLeft).size_4());
         let state = state.clone();
         button
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .flex_shrink_0()
             .when_some(target, |button, number| {
                 button.on_click(move |_, window, cx| state.request_page(number, window, cx))
@@ -127,7 +127,7 @@ impl Discover {
         };
         let state = state.clone();
         button
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .flex_shrink_0()
             .when_some(target, |button, number| {
                 button.on_click(move |_, window, cx| state.request_page(number, window, cx))
@@ -213,7 +213,7 @@ fn page_item(
                 .min_w(axlauncher_ui::BUTTON_HEIGHT)
                 .h(axlauncher_ui::BUTTON_HEIGHT)
                 .px_1p5()
-                .rounded_full()
+                .rounded(axlauncher_ui::CONTROL_RADIUS)
                 .label(number.to_string())
                 .accessibility_label(label)
                 .toggled(selected)

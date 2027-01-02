@@ -24,7 +24,7 @@ impl Discover {
             .w(px(88.))
             .h(SEARCH_HEIGHT)
             .p_0()
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .accessibility_label(label.clone())
             .tooltip(label)
             .child(source_icon(self.scope, cx));

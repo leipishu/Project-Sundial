@@ -45,7 +45,7 @@ impl RootView {
             .child(self.swatches(read_only, cx))
             .child(
                 Button::new("settings.accent.reset")
-                    .rounded_full()
+                    .rounded(axlauncher_ui::CONTROL_RADIUS)
                     .ghost()
                     .p_0()
                     .size_8()

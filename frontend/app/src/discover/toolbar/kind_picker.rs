@@ -183,7 +183,7 @@ impl Discover {
         let select: Rc<KindSelection> = Rc::new(cx.listener(Self::choose_kind));
         let trigger = drawer_icon_button("catalog-kind-more", DesignIcon::Ellipsis, label, cx)
             .size(CONTROL_HEIGHT)
-            .rounded_full();
+            .rounded(axlauncher_ui::CONTROL_RADIUS);
         quiet_dropdown(trigger, Anchor::TopLeft, false, move |menu, _, cx| {
             kinds_menu(menu, &kinds, selected, &select, cx)
         })

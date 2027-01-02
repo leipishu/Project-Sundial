@@ -51,7 +51,7 @@ pub(in crate::panel) fn account_block(
     };
     account_control(panel, id, anchor, Some(placement), cx, move |who, _, cx| {
         let large = placement != AccountPlacement::Pinned;
-        let radius = px(if large { 28. } else { 16. });
+        let radius = TitleAccount::AVATAR_RADIUS;
         let portrait = portrait(who.avatar(radius), large, cx);
         let name = h_flex()
             .gap_2()
@@ -101,7 +101,7 @@ fn portrait(art: AnyElement, large: bool, cx: &App) -> axlauncher_ui::Div {
         .flex_shrink_0()
         .justify_center()
         .overflow_hidden()
-        .rounded(px(if large { 28. } else { 16. }))
+        .rounded(TitleAccount::AVATAR_RADIUS)
         .bg(SurfaceLevels::current(cx).raised)
         .child(art)
 }
@@ -125,7 +125,7 @@ fn add_account_button(id: &'static str, cx: &App) -> Button {
         .custom(axlauncher_ui::kit::component::button::ButtonCustomVariant::new(cx))
         .p_0()
         .h(px(56.))
-        .rounded(px(12.))
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
         .debug_selector(|| "home-add-account".into())
         .accessibility_label(label)
         .child(

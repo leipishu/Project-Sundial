@@ -124,7 +124,12 @@ pub(super) const HERO: Shape = Shape {
 
 pub(super) const PINNED: Shape = Shape {
     id: "home-play-pinned",
-    style: |button| button.h(px(40.)).min_w(px(150.)).rounded(px(13.)),
+    style: |button| {
+        button
+            .h(px(40.))
+            .min_w(px(150.))
+            .rounded(axlauncher_ui::ACTION_RADIUS)
+    },
 };
 
 impl RootView {

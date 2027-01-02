@@ -33,7 +33,7 @@ impl Placement {
             .size(side)
             .flex_shrink_0()
             .justify_center()
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .bg(if hero { fill.opacity(0.48) } else { fill })
             .child(
                 Icon::new(DesignIcon::ChevronDown)

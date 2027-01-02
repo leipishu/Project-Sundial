@@ -23,14 +23,14 @@ pub fn expand_from_capsule<E: Styled>(element: E, progress: f32, cx: &App) -> E 
         .left(crate::relative(CAPSULE_SIDE * rest))
         .right(crate::relative(CAPSULE_SIDE * rest))
         .bottom(CAPSULE_BOTTOM * rest)
-        .rounded(CAPSULE_HEIGHT / 2. * rest)
+        .rounded(CAPSULE_RADIUS * rest)
         .bg(cx
             .theme()
             .background
             .blend(crate::Hsla::from(capsule).opacity(rest)))
 }
 
-const CAPSULE_RADIUS: crate::Pixels = px(32.);
+const CAPSULE_RADIUS: crate::Pixels = crate::tokens::CONTROL_RADIUS;
 const CAPSULE_START: crate::Pixels = px(22.);
 const CAPSULE_END: crate::Pixels = px(8.);
 const CAPSULE_ICON: crate::Pixels = px(22.);
@@ -43,7 +43,7 @@ const NEXT_RADIUS: crate::Pixels = crate::tokens::ACTION_RADIUS;
 const NEXT_TEXT: crate::Pixels = px(17.);
 const COUNT_HEIGHT: crate::Pixels = px(40.);
 const COUNT_TEXT: crate::Pixels = px(16.);
-const COUNT_RADIUS: crate::Pixels = px(20.);
+const COUNT_RADIUS: crate::Pixels = crate::tokens::CONTROL_RADIUS;
 const COUNT_START: crate::Pixels = px(4.);
 const COUNT_END: crate::Pixels = px(10.);
 const NEXT_START: crate::Pixels = px(28.);

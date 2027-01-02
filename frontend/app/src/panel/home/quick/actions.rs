@@ -72,7 +72,7 @@ impl RootView {
         button
             .icon(DesignIcon::Play)
             .label(tr(cx, action))
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .tooltip(tr(cx, reason.unwrap_or(action)))
             .disabled(reason.is_some())
             .on_click(cx.listener(move |view, _, window, cx| {

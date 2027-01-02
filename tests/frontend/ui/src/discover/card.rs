@@ -20,7 +20,7 @@ fn grid_cards_follow_the_reference_metrics() {
         (BADGE_SIZE, BADGE_RADIUS, BADGE_RING),
         (px(50.), px(14.), px(4.))
     );
-    assert_eq!((PILL_HEIGHT, PILL_RADIUS), (px(36.), px(18.)));
+    assert_eq!((PILL_HEIGHT, PILL_RADIUS), (px(36.), px(10.)));
     assert_eq!(MARKER_HEIGHT, px(28.));
     assert_eq!(FALLBACK_ICON, px(72.));
 }

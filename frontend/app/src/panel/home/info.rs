@@ -31,7 +31,7 @@ impl RootView {
     fn pinned_heading(&self, cx: &Context<'_, Self>) -> Div {
         let list = self.home.widgets.pinned_list;
         let manage = library::button("home-pinned-manage", library::Tone::Normal, cx)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .h(px(30.))
             .px_2()
             .icon(DesignIcon::Settings)
@@ -291,7 +291,7 @@ pub(super) fn action_footer(action: axlauncher_ui::Button, cx: &App) -> Div {
             .custom(style)
             .h(px(34.))
             .px_4()
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .text_color(accent)
             .icon_color(accent),
     )

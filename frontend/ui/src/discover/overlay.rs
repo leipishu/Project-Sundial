@@ -256,7 +256,7 @@ pub fn drawer_action(id: impl Into<ElementId>, disabled: bool, cx: &App) -> Butt
     crate::primary_button(id, disabled, cx)
         .flex_shrink_0()
         .h(FOOTER_ACTION)
-        .rounded(FOOTER_ACTION / 2.)
+        .rounded(tokens::ACTION_RADIUS)
         .ps(FOOTER_ACTION_START, cx)
         .pe(FOOTER_ACTION_END, cx)
         .text_size(SECTION_TEXT)

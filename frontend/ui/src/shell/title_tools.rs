@@ -35,7 +35,7 @@ const CAPSULE_NAME_MAX: Pixels = px(140.);
 const CAPSULE_CHEVRON: Pixels = px(14.);
 
 impl TitleAccount {
-    pub const AVATAR_RADIUS: Pixels = px(11.);
+    pub const AVATAR_RADIUS: Pixels = crate::tokens::PLAYER_AVATAR_RADIUS;
 
     pub fn player(name: &str, window: &Window) -> Self {
         let text = name_width(name.to_owned().into(), window).min(CAPSULE_NAME_MAX);

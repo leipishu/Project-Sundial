@@ -45,7 +45,7 @@ impl Discover {
                 row.child(
                     secondary_button("catalog-cancel", false, cx)
                         .h(CONTROL_HEIGHT)
-                        .rounded_full()
+                        .rounded(axlauncher_ui::CONTROL_RADIUS)
                         .label(tr(cx, "discover.cancel"))
                         .on_click(cx.listener(|view, _, _, cx| view.cancel(cx))),
                 )
@@ -73,7 +73,7 @@ impl Discover {
         search_field(focused, cx)
             .id("discover-search-field")
             .h(SEARCH_HEIGHT)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .px_3()
             .child(
                 bare_search_input(&self.input, cx)
@@ -201,7 +201,7 @@ impl Discover {
                 axlauncher_ui::library::Tone::Normal,
                 cx,
             )
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .h(CONTROL_HEIGHT)
             .icon(DesignIcon::ArrowUpDown)
             .when(compact, |b| b.size(CONTROL_HEIGHT).px_0().tooltip(current))
@@ -248,7 +248,7 @@ impl Discover {
         };
         button
             .h(CONTROL_HEIGHT)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .max_w_full()
             .label(summary)
             .accessibility_label(tr(cx, action))

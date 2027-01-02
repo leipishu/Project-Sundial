@@ -220,7 +220,7 @@ impl VersionMenu {
             }
             Catalog::Failed(error) => {
                 let retry = secondary_button("discover-version-retry", false, cx)
-                    .rounded_full()
+                    .rounded(axlauncher_ui::CONTROL_RADIUS)
                     .label(tr(cx, "discover.retry-versions"))
                     .on_click(cx.listener(|menu, _, _, cx| menu.load(cx)));
                 v_flex()
@@ -265,7 +265,7 @@ impl Render for VersionMenu {
         let search = search_input(&self.search, true, false, cx)
             .id("discover-version-search")
             .h(CONTROL_HEIGHT)
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .cleanable(true)
             .aria_label(tr(cx, "discover.filter.search-version"));
         let clear = choice(

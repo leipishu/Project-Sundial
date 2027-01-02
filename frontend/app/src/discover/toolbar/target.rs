@@ -217,7 +217,7 @@ fn target_trigger(title: &str, caption: &'static str, icon: DesignIcon, cx: &App
         .secondary()
         .h(SEARCH_HEIGHT)
         .max_w(px(228.))
-        .rounded_full()
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
         .pl_2()
         .pr_4()
         .accessibility_label(format!("{caption} · {title}"))

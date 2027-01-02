@@ -6,7 +6,7 @@ use super::*;
 #[test]
 fn install_list_uses_the_ardot_panel_and_row_metrics() {
     assert_eq!(PANEL_WIDTH, px(300.));
-    assert_eq!((SELECTOR_HEIGHT, SELECTOR_RADIUS), (px(60.), px(30.)));
+    assert_eq!((SELECTOR_HEIGHT, SELECTOR_RADIUS), (px(60.), px(10.)));
     assert_eq!((HEADER_HEIGHT, ROW_HEIGHT), (px(44.), px(52.)));
     assert_eq!((ROW_START, ROW_END, ROW_GAP), (px(16.), px(14.), px(10.)));
     assert_eq!((ROW_ART, ROW_ART_RADIUS), (px(32.), px(9.)));

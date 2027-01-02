@@ -216,14 +216,14 @@ impl Editor {
             .gap_2()
             .child(
                 Button::new("accent-cancel")
-                    .rounded_full()
+                    .rounded(axlauncher_ui::CONTROL_RADIUS)
                     .debug_selector(|| "accent-cancel".into())
                     .label(tr(cx, "settings.accent.cancel"))
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             )
             .child(
                 Button::new("accent-apply")
-                    .rounded_full()
+                    .rounded(axlauncher_ui::CONTROL_RADIUS)
                     .debug_selector(|| "accent-apply".into())
                     .label(tr(cx, "settings.accent.apply"))
                     .primary()

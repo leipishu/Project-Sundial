@@ -45,7 +45,7 @@ impl Discover {
                     cx,
                 )
                 .size(CONTROL_HEIGHT)
-                .rounded_full()
+                .rounded(axlauncher_ui::CONTROL_RADIUS)
                 .toggled(open)
                 .into_any_element()
             },

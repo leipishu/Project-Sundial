@@ -181,7 +181,7 @@ impl Screenshots {
         )
         .debug_selector(move || format!("screenshot-toggle-{position}"))
         .toggled(chosen)
-        .rounded_full()
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
         .size(px(32.))
         .px_0()
         .flex_shrink_0()

@@ -34,7 +34,7 @@ impl RoomsPanel {
         );
         let trigger = button("room-helper-options", Tone::Plain, cx)
             .debug_selector(|| "room-helper-options".into())
-            .rounded_full()
+            .rounded(axlauncher_ui::CONTROL_RADIUS)
             .icon(DesignIcon::Ellipsis)
             .accessibility_label(tr(cx, "rooms.helper-options"))
             .tooltip(tr(cx, "rooms.helper-options"));

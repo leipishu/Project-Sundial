@@ -116,7 +116,7 @@ pub fn category_chip(
     };
     button
         .h(tokens::SMALL_BUTTON_HEIGHT)
-        .rounded(tokens::SMALL_BUTTON_RADIUS)
+        .rounded_full()
         .px(tokens::SELECT_START)
         .toggled(selected)
         .accessibility_label(crate::SharedString::from(format!("{label}, {count}")))

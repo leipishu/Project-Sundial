@@ -79,7 +79,7 @@ pub fn text_input(state: &Entity<InputState>, disabled: bool, cx: &App) -> TextF
     .ps(tokens::INPUT_START, cx)
     .pe(tokens::INPUT_END, cx)
     .gap(tokens::INPUT_GAP)
-    .rounded_full()
+    .rounded(tokens::CONTROL_RADIUS)
     .text_size(tokens::CONTROL_TEXT)
     .line_height(tokens::CONTROL_LINE)
     .font_weight(tokens::INPUT_WEIGHT)

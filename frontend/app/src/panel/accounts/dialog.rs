@@ -120,7 +120,7 @@ impl AccountsPanel {
             tr(cx, "accounts.dialog.back"),
             cx,
         )
-        .rounded(px(17.))
+        .rounded(axlauncher_ui::CONTROL_RADIUS)
         .on_click(cx.listener(|view, _, window, cx| view.dialog_back(window, cx)));
         let close = library::icon_button(
             "account-dialog-close",
