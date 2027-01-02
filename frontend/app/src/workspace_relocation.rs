@@ -15,8 +15,9 @@ use axlauncher_core::desktop::workspace_relocation::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, Bounds, Button, ButtonVariants, Context, Disableable, Label, Progress,
-    Render, TitlebarOptions, Window, WindowBounds, WindowOptions, h_flex, kit, px, size, v_flex,
+    ActiveTheme, App, Bounds, Button, ButtonVariants, Context, Disableable, Label, ProgressState,
+    Render, TitlebarOptions, Window, WindowBounds, WindowOptions, h_flex, kit, px, quiet_progress,
+    size, v_flex,
 };
 
 use crate::event_subscriptions::PanelSubscriptions;
@@ -287,10 +288,17 @@ impl RelocationView {
             .gap_2()
             .child(Label::new(phase).text_sm())
             .child(
-                Progress::new("workspace-relocation-progress")
-                    .accessibility_label(phase)
-                    .loading(total == 0)
-                    .value(percent(current, total)),
+                quiet_progress(
+                    "workspace-relocation-progress",
+                    phase,
+                    if total == 0 {
+                        ProgressState::Indeterminate
+                    } else {
+                        ProgressState::Determinate(percent(current, total))
+                    },
+                    cx,
+                )
+                .w_full(),
             )
             .children(counts)
             .into_any_element()

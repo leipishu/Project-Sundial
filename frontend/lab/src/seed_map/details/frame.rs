@@ -6,10 +6,10 @@ use crate::{i18n::tr, seed_map::features};
 use axlauncher_core::desktop::seed_map::Layout;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, Context, IconName, IntoElement, Label, QuietTabs, Render,
-    ScrollableElement, Window, div, h_flex,
+    ActiveTheme, AnyElement, Context, IconName, IntoElement, Label, NoticeKind, QuietTabs, Render,
+    ScrollableElement, Window, h_flex,
     kit::base::{Transition, transition},
-    motion, px, skeleton_block, skeleton_group, skeleton_line, square_icon_button, v_flex,
+    motion, notice, px, skeleton_block, skeleton_group, skeleton_line, square_icon_button, v_flex,
 };
 
 impl Inspector {
@@ -78,15 +78,7 @@ impl Inspector {
     }
 
     fn unsupported(&self, cx: &Context<'_, Self>) -> AnyElement {
-        div()
-            .p_3()
-            .rounded_lg()
-            .border_1()
-            .border_color(cx.theme().border)
-            .text_sm()
-            .text_color(cx.theme().muted_foreground)
-            .child(tr(cx, "seed-map.details.unsupported"))
-            .into_any_element()
+        notice(NoticeKind::Info, tr(cx, "seed-map.details.unsupported")).into_any_element()
     }
 
     fn content(

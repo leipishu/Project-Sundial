@@ -12,8 +12,8 @@ use axlauncher_core::desktop::banner_designer::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, DesignIcon, Disableable, Div, Entity, Icon, QuietTabs,
-    SurfaceLevels, WeakEntity, div, h_flex, px, square_icon_button, v_flex,
+    ActiveTheme, AnyElement, App, DesignIcon, Disableable, Div, Entity, Icon, NoticeKind,
+    QuietTabs, SurfaceLevels, WeakEntity, div, h_flex, notice, px, square_icon_button, v_flex,
 };
 
 impl BannerDesigner {
@@ -59,12 +59,10 @@ impl BannerDesigner {
                 ));
         }
         if this.export_failed {
-            body = body.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().danger)
-                    .child(tr(cx, "banner-designer.export.save-failed")),
-            );
+            body = body.child(notice(
+                NoticeKind::Danger,
+                tr(cx, "banner-designer.export.save-failed"),
+            ));
         }
         body.child(BannerDesigner::materials_section(design, &this.items, cx))
     }
@@ -114,29 +112,21 @@ impl BannerDesigner {
         design: &BannerDesign,
         version: BannerGameVersion,
         cx: &App,
-    ) -> Div {
+    ) -> AnyElement {
         let missing = unsupported_patterns(design, version);
         if missing.is_empty() {
-            return div();
+            return div().into_any_element();
         }
         let names = BannerDesigner::pattern_names(&missing, cx);
-        let warning = cx.theme().warning;
-        h_flex()
-            .items_start()
-            .gap_2()
-            .text_xs()
-            .text_color(warning)
-            .child(
-                Icon::new(DesignIcon::TriangleAlert)
-                    .size(px(14.))
-                    .flex_shrink_0()
-                    .text_color(warning),
-            )
-            .child(div().child(tr_args(
+        notice(
+            NoticeKind::Warning,
+            tr_args(
                 cx,
                 "banner-designer.export.dropped",
                 &[("patterns", &names)],
-            )))
+            ),
+        )
+        .into_any_element()
     }
 }
 

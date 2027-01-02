@@ -6,9 +6,9 @@ use crate::i18n::tr;
 use axlauncher_core::desktop::instance_model::Instance;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Context, DesignIcon, Div, Entity, InputEvent, InputState,
-    IntoElement, Label, PageLayout, Window, card_loader, div, h_flex, list_meta, motion,
-    page_scroll, v_flex,
+    ActiveTheme, AnyElement, App, Context, DesignIcon, Div, EmptyState, Entity, InputEvent,
+    InputState, IntoElement, Label, PageLayout, Window, card_loader, div, h_flex, list_meta,
+    motion, page_scroll, v_flex,
 };
 use std::collections::BTreeMap;
 
@@ -224,7 +224,12 @@ impl RootView {
                     .text_color(cx.theme().danger)
             }))
             .when(count == 0, |list| {
-                list.child(Label::new(tr(cx, empty)).text_color(cx.theme().muted_foreground))
+                let icon = if empty == "instances.empty" {
+                    DesignIcon::Boxes
+                } else {
+                    DesignIcon::Search
+                };
+                list.child(EmptyState::no_description(icon, tr(cx, empty)))
             })
             .child(motion::slide_section(
                 body,

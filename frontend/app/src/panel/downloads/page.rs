@@ -11,8 +11,9 @@ use axlauncher_core::desktop::downloads::{
 use axlauncher_core::desktop::events::{DesktopEvents, EventScope, EventView};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, AsyncApp, BackgroundExecutor, Button, Context, DesignIcon, EventEmitter,
-    IntoElement, Label, PageLayout, Render, ScrollHandle, Task, WeakEntity, Window, v_flex,
+    ActiveTheme, App, AsyncApp, BackgroundExecutor, Button, Context, DesignIcon, EmptyState,
+    EventEmitter, IntoElement, Label, PageLayout, Render, ScrollHandle, Task, TestSupportExt as _,
+    WeakEntity, Window, div, v_flex,
 };
 
 use crate::event_subscriptions::PanelSubscriptions;
@@ -260,7 +261,6 @@ impl DownloadsPanel {
 impl Render for DownloadsPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         let layout = PageLayout::new(window, cx);
-        let muted = cx.theme().muted_foreground;
         let sweep = if !self.history && self.tasks.iter().any(summary::has_sweep) {
             artwork::sweep_phase(window, cx)
         } else {
@@ -310,11 +310,12 @@ impl Render for DownloadsPanel {
                         page.child(sources::section(&self.sources, cx))
                     })
                     .when(cards.is_empty(), |page| {
-                        page.child(
-                            Label::new(tr(cx, "downloads.empty"))
-                                .id("downloads-empty")
-                                .text_color(muted),
-                        )
+                        page.child(div().id("downloads-empty").test_support().child(
+                            EmptyState::no_description(
+                                DesignIcon::Download,
+                                tr(cx, "downloads.empty"),
+                            ),
+                        ))
                     })
                     .children(cards),
             )

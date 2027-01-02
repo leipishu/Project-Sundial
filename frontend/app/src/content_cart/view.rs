@@ -6,11 +6,11 @@ use std::collections::BTreeSet;
 use axlauncher_core::desktop::content::{ContentPlan, ProjectRef, Suggestion};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Button, ButtonVariants, Checkbox, Context, Disableable,
+    ActiveTheme, AnyElement, App, Button, ButtonVariants, CheckboxState, Context, Disableable,
     ElementId, IconName, IntoElement, Label, Pagination, Render, Sizable, TagKind, Window,
     checkout_bar, checkout_card, checkout_close, checkout_columns, checkout_heading, checkout_page,
     checkout_row, checkout_row_name, checkout_state, checkout_title, checkout_value, h_flex,
-    shortcut_hint, tag, v_flex,
+    quiet_checkbox, shortcut_hint, tag, v_flex,
 };
 
 use super::super::rows::requested_root;
@@ -25,11 +25,15 @@ impl Render for Review {
             .gap_8()
             .children(self.world_picker(cx))
             .child(self.selected_section(window, cx))
-            .children(self.plan.clone().map(|plan| self.plan_sections(&plan, cx)));
+            .children(
+                self.plan
+                    .clone()
+                    .map(|plan| self.plan_sections(&plan, window, cx)),
+            );
         checkout_page()
             .child(self.top_bar(cx))
             .child(checkout_title(tr(cx, "content-cart.checkout-title"), cx))
-            .child(checkout_columns(main, self.summary(cx)))
+            .child(checkout_columns(main, self.summary(window, cx)))
     }
 }
 
@@ -132,11 +136,16 @@ impl Review {
         .into_any_element()
     }
 
-    fn plan_sections(&self, plan: &ContentPlan, cx: &mut Context<'_, Self>) -> AnyElement {
+    fn plan_sections(
+        &self,
+        plan: &ContentPlan,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> AnyElement {
         v_flex()
             .gap_8()
             .child(self.dependency_section(plan, cx))
-            .children(self.optionals(plan, cx))
+            .children(self.optionals(plan, window, cx))
             .children(self.unresolved_section(plan, cx))
             .into_any_element()
     }
@@ -215,7 +224,12 @@ impl Review {
             .into_any_element()
     }
 
-    fn optionals(&self, plan: &ContentPlan, cx: &mut Context<'_, Self>) -> Option<AnyElement> {
+    fn optionals(
+        &self,
+        plan: &ContentPlan,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> Option<AnyElement> {
         let pages = optional_pages(plan);
         if pages == 0 {
             return None;
@@ -234,10 +248,9 @@ impl Review {
                     cx,
                 ))
                 .child(
-                    checkout_card(cx)
-                        .p_4()
-                        .gap_2()
-                        .children(rows.map(|suggestion| self.optional(plan, suggestion, cx))),
+                    checkout_card(cx).p_4().gap_2().children(
+                        rows.map(|suggestion| self.optional(plan, suggestion, window, cx)),
+                    ),
                 )
                 .when(pages > 1, |column| {
                     column.child(
@@ -260,20 +273,36 @@ impl Review {
         &self,
         plan: &ContentPlan,
         suggestion: &Suggestion,
+        window: &mut Window,
         cx: &mut Context<'_, Self>,
     ) -> impl IntoElement + use<> {
         let project = suggestion.project.clone();
         let sources = self.suggested_sources(plan, &project, cx);
-        let checkbox = Checkbox::new(ElementId::from((
-            ElementId::from("content-cart-optional"),
-            project.as_str().to_owned(),
-        )))
-        .label(display_name(plan, &project).to_owned())
-        .checked(self.accepted.contains(&project))
-        .disabled(self.state != State::Ready)
-        .on_click(cx.listener(move |view, checked: &bool, window, cx| {
-            view.change_optional(project.clone(), *checked, window, cx)
-        }));
+        let project_for_change = project.clone();
+        let listener = cx.listener(move |view, state: &CheckboxState, window, cx| {
+            view.change_optional(
+                project_for_change.clone(),
+                *state == CheckboxState::Checked,
+                window,
+                cx,
+            )
+        });
+        let checkbox = quiet_checkbox(
+            ElementId::from((
+                ElementId::from("content-cart-optional"),
+                project.as_str().to_owned(),
+            )),
+            display_name(plan, &project).to_owned(),
+            if self.accepted.contains(&project) {
+                CheckboxState::Checked
+            } else {
+                CheckboxState::Unchecked
+            },
+            self.state != State::Ready,
+            window,
+            cx,
+        )
+        .on_change(move |state, _, window, cx| listener(&state, window, cx));
         v_flex().gap_1().child(checkbox).children(sources)
     }
 }

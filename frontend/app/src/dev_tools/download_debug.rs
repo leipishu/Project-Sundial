@@ -12,8 +12,8 @@ use axlauncher_core::desktop::{bootstrap::DataRoot, settings::DownloadOptions};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, AsyncApp, BackgroundExecutor, Button, Context, Disableable,
-    Entity, Hsla, Input, InputEvent, InputState, IntoElement, Label, Render, Task, WeakEntity,
-    Window, h_flex, v_flex,
+    Entity, Hsla, InputEvent, InputState, IntoElement, Label, Render, Task, WeakEntity, Window,
+    h_flex, text_input, v_flex,
 };
 
 use crate::i18n::tr;
@@ -287,12 +287,11 @@ impl DownloadDebug {
                 h_flex()
                     .gap_2()
                     .child(
-                        Input::new(&self.url)
+                        text_input(&self.url, running, cx)
                             .id("download-debug-url")
                             .aria_label(tr(cx, "download-debug.url"))
                             .min_w_0()
-                            .flex_1()
-                            .disabled(running),
+                            .flex_1(),
                     )
                     .child(
                         Button::new("start-download-probe")

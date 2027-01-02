@@ -3812,6 +3812,27 @@ value = "Duration::from_millis(1)"
 summary = "Minimum delay of the studio stage timer."
 
 [[parameter]]
+name = "ACTIVE_FRAME"
+owner = "frontend/app/src/panel/accounts/studio/stage.rs"
+kind = "duration"
+value = "Duration::from_millis(16)"
+summary = "Studio stage frame interval while dragging or turning."
+
+[[parameter]]
+name = "IDLE_FRAME"
+owner = "frontend/app/src/panel/accounts/studio/stage.rs"
+kind = "duration"
+value = "Duration::from_millis(40)"
+summary = "Studio stage frame interval while idle."
+
+[[parameter]]
+name = "TURN_DURATION"
+owner = "frontend/app/src/panel/accounts/studio/stage.rs"
+kind = "duration"
+value = "Duration::from_millis(380)"
+summary = "Duration of a studio stage turn to the back."
+
+[[parameter]]
 name = "YGGDRASIL_PLACEHOLDER"
 owner = "frontend/app/src/panel/accounts/third_party.rs"
 kind = "url"

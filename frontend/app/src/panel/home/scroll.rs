@@ -28,10 +28,6 @@ enum Wheel {
     Scroll(Pixels),
 }
 
-fn ease(progress: f32) -> f32 {
-    1. - (1. - progress.clamp(0., 1.)).powi(3)
-}
-
 #[derive(Clone, Copy)]
 struct Glide {
     start: Pixels,
@@ -48,7 +44,7 @@ impl Glide {
         if t >= 1. {
             return self.target;
         }
-        self.start + (self.target - self.start) * ease(t)
+        self.start + (self.target - self.start) * axlauncher_ui::motion::ease_out(t)
     }
 
     fn follows(self, delta: Pixels) -> bool {

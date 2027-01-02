@@ -7,9 +7,9 @@ use super::{
 use crate::i18n::tr;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, Context, Div, IconName, IntoElement, Label, PageLayout, Render,
-    SurfaceLevels, TagKind, Window, compact_select, div, h_flex, motion, page_scroll,
-    primary_button, px, search_input, square_icon_button, tag, v_flex,
+    ActiveTheme, AnyElement, Context, Div, EmptyState, Icon, IconName, IntoElement, Label,
+    PageLayout, Render, SurfaceLevels, TagKind, Window, compact_select, div, h_flex, motion,
+    page_scroll, primary_button, px, search_input, square_icon_button, tag, v_flex,
 };
 
 impl LabHome {
@@ -173,15 +173,12 @@ impl LabHome {
     fn empty(&self, cx: &Context<'_, Self>) -> AnyElement {
         let no_favorites = self.favorite_filter(cx) == super::FavoriteFilter::Favorite
             && self.favorites.is_empty();
-        let key = if no_favorites {
-            "lab.no-favorites"
+        let (icon, key) = if no_favorites {
+            (IconName::Star, "lab.no-favorites")
         } else {
-            "lab.no-results"
+            (IconName::Search, "lab.no-results")
         };
-        Label::new(tr(cx, key))
-            .text_sm()
-            .text_color(cx.theme().muted_foreground)
-            .into_any_element()
+        EmptyState::no_description(Icon::new(icon), tr(cx, key)).into_any_element()
     }
 
     fn tool_page(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> AnyElement {

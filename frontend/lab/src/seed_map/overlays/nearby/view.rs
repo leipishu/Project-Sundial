@@ -8,9 +8,10 @@ use super::{
 use crate::{i18n::tr, seed_map::panels::NearbyRow};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, COMPACT_BUTTON_HEIGHT, Context, DesignIcon, FontWeight, Icon,
-    IconName, Label, ProgressState, QuietTabs, Window, compact_select, div, h_flex, motion, px,
-    quiet_progress, secondary_button, skeleton_block, square_icon_button, v_flex,
+    ActiveTheme, AnyElement, App, COMPACT_BUTTON_HEIGHT, Context, DesignIcon, EmptyState,
+    FontWeight, Icon, IconName, Label, ProgressState, QuietTabs, Window, compact_select, div,
+    h_flex, motion, px, quiet_progress, secondary_button, skeleton_block, square_icon_button,
+    v_flex,
 };
 
 fn result_row(origin: [i32; 2], marker: Marker, cx: &App) -> NearbyRow {
@@ -183,12 +184,15 @@ impl SeedMap {
             .enumerate()
             .map(|(i, m)| self.nearby_row(m, i, cx));
         let message = if let Some(error) = state.error {
-            Some(match error {
-                super::QueryError::Unavailable => "seed-map.nearby.failed",
-                other => crate::seed_map::query_message(other),
-            })
+            Some((
+                match error {
+                    super::QueryError::Unavailable => "seed-map.nearby.failed",
+                    other => crate::seed_map::query_message(other),
+                },
+                IconName::TriangleAlert,
+            ))
         } else if state.hits.is_empty() {
-            Some("seed-map.nearby.empty")
+            Some(("seed-map.nearby.empty", IconName::Search))
         } else {
             None
         };
@@ -196,14 +200,8 @@ impl SeedMap {
             .gap_1()
             .w_full()
             .children(rows)
-            .when_some(message, |list, key| {
-                list.child(
-                    div()
-                        .py_3()
-                        .text_sm()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(tr(cx, key)),
-                )
+            .when_some(message, |list, (key, icon)| {
+                list.child(EmptyState::no_description(Icon::new(icon), tr(cx, key)).compact())
             })
             .into_any_element()
     }

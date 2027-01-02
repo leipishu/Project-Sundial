@@ -6,9 +6,9 @@ use crate::i18n::tr;
 use axlauncher_core::desktop::seed_map::InvalidSlice;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Context, IconName, IntoElement, Label, Render, SurfaceLevels,
-    TagKind, Window, code_tag, div, h_flex, open_quiet_dialog, secondary_button,
-    square_icon_button, tag, v_flex,
+    ActiveTheme, AnyElement, App, Context, IconName, IntoElement, Label, NoticeKind, Render,
+    SurfaceLevels, TagKind, Window, code_tag, div, h_flex, notice, open_quiet_dialog,
+    secondary_button, square_icon_button, tag, v_flex,
 };
 
 pub(super) fn scale_text(scale: f64) -> String {
@@ -86,30 +86,14 @@ impl SeedMap {
     }
 
     fn error_banner(&self, error: &InvalidSlice, cx: &Context<'_, Self>) -> AnyElement {
-        let danger = cx.theme().danger;
         let retry = secondary_button("map-retry", false, cx)
             .icon(IconName::RefreshCw)
             .label(tr(cx, "seed-map.retry-map"))
             .on_click(cx.listener(|this, _, _, cx| this.generate(cx)));
-        v_flex()
-            .flex_shrink_0()
-            .gap_2()
-            .p_3()
-            .rounded_md()
-            .border_1()
-            .border_color(danger)
-            .bg(danger.opacity(0.14))
-            .child(
-                h_flex()
-                    .gap_2()
-                    .child(axlauncher_ui::Icon::new(IconName::CircleX).text_color(danger))
-                    .child(
-                        Label::new(tr(cx, "seed-map.map-failed"))
-                            .font_weight(axlauncher_ui::FontWeight::BOLD),
-                    ),
-            )
-            .child(Label::new(error_message(error, cx)).text_sm())
-            .child(h_flex().child(retry))
+        notice(NoticeKind::Danger, error_message(error, cx))
+            .title(tr(cx, "seed-map.map-failed"))
+            .icon(axlauncher_ui::Icon::new(IconName::CircleX))
+            .action(retry)
             .into_any_element()
     }
 
@@ -293,23 +277,9 @@ impl Render for SeedMap {
         page.when(!expanded, |page| {
             page.child(self.header(cx)).child(self.configuration(cx))
         })
-        .when_some(self.notice.clone(), |page, notice| {
-            let colors = axlauncher_ui::warning_notice_colors(cx);
+        .when_some(self.notice.clone(), |page, message| {
             page.child(
-                h_flex()
-                    .gap_2()
-                    .p_3()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(colors.border)
-                    .bg(colors.fill)
-                    .child(axlauncher_ui::Icon::new(IconName::Info).text_color(colors.foreground))
-                    .child(
-                        Label::new(notice)
-                            .min_w_0()
-                            .text_sm()
-                            .text_color(cx.theme().foreground),
-                    ),
+                notice(NoticeKind::Warning, message).icon(axlauncher_ui::Icon::new(IconName::Info)),
             )
         })
         .when_some(self.error.as_ref().filter(|_| !expanded), |page, error| {

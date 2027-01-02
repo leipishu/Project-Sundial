@@ -5,14 +5,13 @@ use axlauncher_core::desktop::content_catalog::{ProjectKind, ProjectSummary};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, App, Button, ClickEvent, Context, DesignIcon, Disableable, ElementId,
-    Icon, IconName, IntoElement, Window, div, drawer_action, drawer_footer, h_flex, motion,
-    secondary_button, target_selector, v_flex,
+    EmptyState, Icon, IconName, IntoElement, Window, div, drawer_action, drawer_footer, h_flex,
+    motion, secondary_button, target_selector, v_flex,
 };
 
 use super::super::super::instance::{InstanceAction, InstanceChoice};
 use super::super::super::preview::Preview;
 use super::super::super::{Discover, DiscoverEvent};
-use super::super::muted;
 use crate::i18n::tr;
 
 const PICKER_TRAVEL: axlauncher_ui::Pixels = axlauncher_ui::px(8.);
@@ -22,12 +21,8 @@ const VANILLA: &str = "vanilla";
 
 impl Discover {
     fn no_instances(cx: &Context<'_, Self>) -> impl IntoElement + use<> {
-        v_flex()
-            .gap_2()
-            .items_start()
-            .px_2()
-            .child(muted(tr(cx, "discover.target.empty"), cx))
-            .child(
+        EmptyState::no_description(DesignIcon::LibraryBig, tr(cx, "discover.target.empty"))
+            .action(
                 secondary_button("discover-drawer-manage-instances", false, cx)
                     .icon(DesignIcon::LibraryBig)
                     .label(tr(cx, "discover.target.manage"))
@@ -35,6 +30,7 @@ impl Discover {
                         cx.emit(DiscoverEvent::ManageInstances);
                     })),
             )
+            .compact()
     }
 
     pub(super) fn drawer_bottom(

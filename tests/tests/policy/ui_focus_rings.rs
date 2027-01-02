@@ -69,6 +69,7 @@ const FOCUSABLE_ROOTS: [&str; 41] = [
     "checkout_action",
 ];
 const RAW_DIALOG_METHODS: [&str; 2] = ["open_dialog", "open_alert_dialog"];
+const WRAPPED_KIT_CONTROLS: [&str; 5] = ["Input", "Textarea", "NumberInput", "Slider", "Checkbox"];
 
 #[test]
 fn frontend_controls_keep_outward_focus_rings() {
@@ -229,6 +230,16 @@ fn qualified_raw_dialog_inside_helper_functions_is_allowed() {
 }
 
 #[test]
+fn raw_kit_controls_outside_shared_ui_are_an_offence() {
+    let source = "fn render() { let _ = Input::new(&state); let _ = Checkbox::new(\"id\"); }";
+    let parsed = syn::parse_file(source).expect("parse snippet");
+    let offences = offences_in("frontend/app/src/page.rs", &parsed);
+    assert_eq!(offences.len(), 2, "{offences:?}");
+    let shared = offences_in("frontend/ui/src/controls/input.rs", &parsed);
+    assert!(shared.is_empty(), "{shared:?}");
+}
+
+#[test]
 fn scans_frontend_sources_once_without_installed_package_copies() {
     let root = tempfile::tempdir().unwrap();
     let source = root.path().join("ui/src/overlays.rs");
@@ -334,6 +345,26 @@ impl<'ast> Visit<'ast> for FocusRingVisitor<'_> {
     }
 
     fn visit_expr_call(&mut self, node: &'ast ExprCall) {
+        if let Expr::Path(path) = &*node.func {
+            let segments = &path.path.segments;
+            let last = segments.last().map(|segment| segment.ident.to_string());
+            let previous = segments
+                .iter()
+                .rev()
+                .nth(1)
+                .map(|segment| segment.ident.to_string());
+            if let (Some(control), Some(new)) = (previous, last) {
+                if new == "new"
+                    && WRAPPED_KIT_CONTROLS.contains(&control.as_str())
+                    && !self.file.starts_with("frontend/ui/")
+                {
+                    self.offence(
+                        path.path.segments[0].ident.span().start().line,
+                        &format!("{control}::new bypasses the shared frontend/ui wrapper"),
+                    );
+                }
+            }
+        }
         let called = match &*node.func {
             Expr::Path(path) => path.path.segments.last().map(|segment| &segment.ident),
             _ => None,

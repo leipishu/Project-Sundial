@@ -7,9 +7,10 @@ use axlauncher_core::desktop::instance_settings::validate_folder_name;
 use axlauncher_core::desktop::instances::{is_version_id, is_visible_instance_name};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, AsyncWindowContext, Button, ButtonVariants, Checkbox, Context, Disableable,
-    Entity, FocusHandle, Focusable, InputEvent, InputState, IntoElement, Label, Render, Task,
-    WeakEntity, Window, WindowExt, h_flex, open_quiet_dialog, text_input, v_flex,
+    ActiveTheme, App, AsyncWindowContext, Button, ButtonVariants, CheckboxState, Context,
+    Disableable, Entity, FocusHandle, Focusable, InputEvent, InputState, IntoElement, Label,
+    Render, Task, WeakEntity, Window, WindowExt, h_flex, open_quiet_dialog, quiet_checkbox,
+    text_input, v_flex,
 };
 
 type Save = Task<Result<(), String>>;
@@ -149,8 +150,13 @@ impl RenameEditor {
         );
     }
 
-    fn toggle_folder(&mut self, checked: &bool, _: &mut Window, cx: &mut Context<'_, Self>) {
-        self.rename_folder = *checked;
+    fn toggle_folder(
+        &mut self,
+        checked: &CheckboxState,
+        _: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) {
+        self.rename_folder = *checked == CheckboxState::Checked;
         self.error = None;
         cx.notify();
     }
@@ -177,7 +183,7 @@ impl RenameEditor {
 }
 
 impl Render for RenameEditor {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
         let name = self.name.read(cx).value();
         let name = name.trim();
         let folder = self.folder(name);
@@ -197,12 +203,21 @@ impl Render for RenameEditor {
                     ),
             )
             .when(!self.minecraft, |form| {
+                let listener = cx.listener(Self::toggle_folder);
                 form.child(
-                    Checkbox::new("instance-rename-folder")
-                        .label("Also rename the instance folder")
-                        .checked(self.rename_folder)
-                        .disabled(self.saving)
-                        .on_change(cx.listener(Self::toggle_folder)),
+                    quiet_checkbox(
+                        "instance-rename-folder",
+                        "Also rename the instance folder",
+                        if self.rename_folder {
+                            CheckboxState::Checked
+                        } else {
+                            CheckboxState::Unchecked
+                        },
+                        self.saving,
+                        window,
+                        cx,
+                    )
+                    .on_change(move |state, _, window, cx| listener(&state, window, cx)),
                 )
             })
             .when_some(destination, |form, name| {

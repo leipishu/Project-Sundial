@@ -11,8 +11,8 @@ use axlauncher_core::desktop::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Button, Context, DesignIcon, Div, Entity, InputEvent, InputState,
-    IntoElement, Render, Task, UniformListScrollHandle, Window, div, h_flex,
+    ActiveTheme, AnyElement, App, Button, Context, DesignIcon, Div, EmptyState, Entity, InputEvent,
+    InputState, IntoElement, Render, Task, UniformListScrollHandle, Window, div, h_flex,
     library::{Tone, button},
     motion, px, v_flex,
 };
@@ -335,13 +335,13 @@ impl Browser {
         if self.visible.is_empty() {
             let key = self.empty_key();
             return v_flex()
+                .w_full()
                 .flex_1()
-                .items_center()
                 .justify_center()
-                .gap_3()
-                .text_color(cx.theme().muted_foreground)
-                .child(axlauncher_ui::Icon::new(DesignIcon::FolderOpen).size(px(36.)))
-                .child(tr(cx, key))
+                .child(EmptyState::no_description(
+                    DesignIcon::FolderOpen,
+                    tr(cx, key),
+                ))
                 .into_any_element();
         }
         if self.origin == InstanceFolder::Logs {

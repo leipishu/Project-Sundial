@@ -5,7 +5,7 @@ use axlauncher_core::desktop::ai_server::{ModelRecord, ProviderSummary, ServerSt
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, AnyElement, Button, Context, Disableable, ElementId, Entity, GroupBox, Hsla,
-    Input, IntoElement, Label, Render, Window, h_flex, v_flex,
+    IntoElement, Label, Render, Window, h_flex, text_input, v_flex,
 };
 
 use super::feedback::Feedback;
@@ -150,21 +150,21 @@ impl AiServerDebug {
                     .gap_2()
                     .flex_wrap()
                     .child(
-                        Input::new(&self.query)
+                        text_input(&self.query, false, cx)
                             .id("ai-server-query")
                             .aria_label(tr(cx, "ai-server.query.placeholder"))
                             .min_w_0()
                             .flex_1(),
                     )
                     .child(
-                        Input::new(&self.provider_filter)
+                        text_input(&self.provider_filter, false, cx)
                             .id("ai-server-provider-filter")
                             .aria_label(tr(cx, "ai-server.provider.placeholder"))
                             .min_w_0()
                             .flex_1(),
                     )
                     .child(
-                        Input::new(&self.type_filter)
+                        text_input(&self.type_filter, false, cx)
                             .id("ai-server-type-filter")
                             .aria_label(tr(cx, "ai-server.type.placeholder"))
                             .min_w_0()
@@ -196,21 +196,21 @@ impl AiServerDebug {
                     .gap_2()
                     .flex_wrap()
                     .child(
-                        Input::new(&self.key_input)
+                        text_input(&self.key_input, false, cx)
                             .id("ai-server-key")
                             .aria_label(tr(cx, "ai-server.key.placeholder"))
                             .min_w_0()
                             .flex_1(),
                     )
                     .child(
-                        Input::new(&self.requested_provider)
+                        text_input(&self.requested_provider, false, cx)
                             .id("ai-server-requested-provider")
                             .aria_label(tr(cx, "ai-server.requested.placeholder"))
                             .min_w_0()
                             .flex_1(),
                     )
                     .child(
-                        Input::new(&self.public_providers)
+                        text_input(&self.public_providers, false, cx)
                             .id("ai-server-public-providers")
                             .aria_label(tr(cx, "ai-server.public.placeholder"))
                             .min_w_0()

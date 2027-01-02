@@ -6,6 +6,7 @@ mod interaction;
 mod lists;
 mod menus;
 mod selection;
+mod states;
 
 #[cfg(test)]
 #[path = "../../../../tests/frontend/app/src/panel/component_preview/test_support.rs"]
@@ -124,6 +125,7 @@ impl Render for ComponentPreview {
             .child(self.render_lists(window, cx))
             .child(home::render_home(cx))
             .child(self.render_interactions(cx))
+            .child(preview_group("component-preview.states", cx).child(states::render_states(cx)))
     }
 }
 

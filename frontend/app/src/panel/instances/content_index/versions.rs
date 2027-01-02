@@ -9,9 +9,10 @@ use axlauncher_core::desktop::content::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, Button, Checkbox, Context, Disableable, ElementId, Entity, InputEvent,
+    ActiveTheme, App, Button, CheckboxState, Context, Disableable, ElementId, Entity, InputEvent,
     InputState, IntoElement, Label, Render, Sizable, Task, WeakEntity, Window, WindowExt, div,
-    h_flex, open_quiet_dialog, skeleton_block, skeleton_group, skeleton_line, text_input, v_flex,
+    h_flex, open_quiet_dialog, quiet_checkbox, skeleton_block, skeleton_group, skeleton_line,
+    text_input, v_flex,
 };
 
 use crate::i18n::{interpolate, tr};
@@ -307,14 +308,26 @@ impl Versions {
 }
 
 impl Render for Versions {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        let listener = cx.listener(|dialog, state: &CheckboxState, _, cx| {
+            dialog.load(*state == CheckboxState::Checked, cx)
+        });
         v_flex()
             .gap_3()
             .child(
-                Checkbox::new("content-index-incompatible")
-                    .label(tr(cx, "content-index.show-incompatible"))
-                    .checked(self.all)
-                    .on_click(cx.listener(|dialog, checked, _, cx| dialog.load(*checked, cx))),
+                quiet_checkbox(
+                    "content-index-incompatible",
+                    tr(cx, "content-index.show-incompatible"),
+                    if self.all {
+                        CheckboxState::Checked
+                    } else {
+                        CheckboxState::Unchecked
+                    },
+                    false,
+                    window,
+                    cx,
+                )
+                .on_change(move |state, _, window, cx| listener(&state, window, cx)),
             )
             .children(self.filter_control(cx))
             .child(self.body(cx))

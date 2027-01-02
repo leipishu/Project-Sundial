@@ -13,10 +13,10 @@ use super::{
 use crate::i18n::tr;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, Anchor, AnyElement, CheckboxState, Context, DesignIcon, IconName, Label,
-    QuietSwitch, ScrollableElement, SurfaceLevels, TagKind, Window, div, h_flex, img, motion, px,
-    quiet_checkbox, quiet_popover_at, quiet_tooltip, secondary_button, square_icon_button, tag,
-    text_input, v_flex,
+    ActiveTheme, Anchor, AnyElement, CheckboxState, Context, DesignIcon, EmptyState, IconName,
+    Label, QuietSwitch, ScrollableElement, SurfaceLevels, TagKind, Window, div, h_flex, img,
+    motion, px, quiet_checkbox, quiet_popover_at, quiet_tooltip, secondary_button,
+    square_icon_button, tag, text_input, v_flex,
 };
 use std::collections::BTreeSet;
 
@@ -237,9 +237,11 @@ impl SeedMap {
         }
         if empty {
             list = list.child(
-                Label::new(tr(cx, "seed-map.no-matching-biomes"))
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground),
+                EmptyState::no_description(
+                    axlauncher_ui::Icon::new(IconName::Search),
+                    tr(cx, "seed-map.no-matching-biomes"),
+                )
+                .compact(),
             );
         }
         list.into_any_element()

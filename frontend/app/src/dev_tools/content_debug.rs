@@ -5,9 +5,9 @@ use axlauncher_content_render::{ContentDocument, ContentRenderer, ContentType};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, App, Axis, Button, Context, DragMoveEvent, Entity, FocusHandle, GroupBox,
-    HandleEdge, Input, InputState, IntoElement, KeyDownEvent, Label, MouseButton, MouseDownEvent,
-    Pixels, RadioGroup, Render, Sizable, TextareaState, Window, div, h_flex, quiet_textarea,
-    relative, rems, resize_handle, v_flex,
+    HandleEdge, InputState, IntoElement, KeyDownEvent, Label, MouseButton, MouseDownEvent, Pixels,
+    RadioGroup, Render, Sizable, TextareaState, Window, div, h_flex, quiet_textarea, relative,
+    rems, resize_handle, text_input, v_flex,
 };
 use url::Url;
 
@@ -123,9 +123,7 @@ impl ContentDebug {
             .size_full()
             .gap_2()
             .child(
-                Input::new(&self.base_url)
-                    .small()
-                    .aria_label("Base URL for relative addresses"),
+                text_input(&self.base_url, false, cx).aria_label("Base URL for relative addresses"),
             )
             .when(self.base_url_invalid, |editor| {
                 editor.child(

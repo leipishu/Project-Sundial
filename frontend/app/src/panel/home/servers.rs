@@ -8,9 +8,9 @@ use axlauncher_core::desktop::{
     settings::Server,
 };
 use axlauncher_ui::{
-    ActiveTheme, App, Context, DesignIcon, Disableable, Div, Entity, InputState, IntoElement,
-    Window, WindowExt, div, h_flex, library, open_quiet_dialog, prelude::*, primary_button, px,
-    text_input, v_flex,
+    ActiveTheme, App, Context, DesignIcon, Disableable, Div, EmptyState, Entity, InputState,
+    IntoElement, Window, WindowExt, div, h_flex, library, open_quiet_dialog, prelude::*,
+    primary_button, px, text_input, v_flex,
 };
 
 impl RootView {
@@ -59,11 +59,7 @@ impl RootView {
         let mut body = v_flex().flex_grow(1.).gap_3();
         if items.is_empty() {
             body = body.justify_center().items_center().child(
-                div()
-                    .text_center()
-                    .text_color(cx.theme().muted_foreground)
-                    .text_sm()
-                    .child(tr(cx, "server.empty")),
+                EmptyState::no_description(DesignIcon::Server, tr(cx, "server.empty")).compact(),
             );
         }
         for item in items.into_iter().take(4) {

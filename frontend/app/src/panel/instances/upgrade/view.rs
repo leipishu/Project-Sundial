@@ -125,14 +125,10 @@ impl UpgradeEditor {
         h_flex()
             .gap_2()
             .flex_shrink_0()
-            .child(
-                notice(
-                    tr(cx, "instances.upgrade.preview-partial").into(),
-                    false,
-                    cx,
-                )
-                .flex_1(),
-            )
+            .child(div().min_w_0().flex_1().child(notice(
+                tr(cx, "instances.upgrade.preview-partial").into(),
+                false,
+            )))
             .child(retry)
     }
 
@@ -167,7 +163,7 @@ impl UpgradeEditor {
             .gap_3()
             .child(current)
             .child(self.form.clone())
-            .children(error.map(|message| notice(message.to_owned(), true, cx)))
+            .children(error.map(|message| notice(message.to_owned(), true)))
             .when(invalid && error.is_none(), |v| {
                 v.child(
                     div()

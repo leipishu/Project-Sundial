@@ -36,33 +36,44 @@ pub enum ImageState {
 
 pub(super) fn skeleton(window: &mut Window, cx: &mut App) -> Option<Arc<RenderImage>> {
     let color = Rgba::from(cx.theme().skeleton).into();
-    window.use_asset::<InlineSkeleton>(&color, cx)
+    let animated = !axlauncher_ui::mode::reduced_motion(cx);
+    window.use_asset::<InlineSkeleton>(&(color, animated), cx)
 }
 
 struct InlineSkeleton;
 
 impl Asset for InlineSkeleton {
-    type Source = u32;
+    type Source = (u32, bool);
     type Output = Arc<RenderImage>;
 
-    fn load(color: u32, _: &mut App) -> impl Future<Output = Self::Output> + Send + 'static {
-        make_skeleton(color)
+    fn load(
+        (color, animated): Self::Source,
+        _: &mut App,
+    ) -> impl Future<Output = Self::Output> + Send + 'static {
+        make_skeleton(color, animated)
     }
 }
 
-async fn make_skeleton(color: u32) -> Arc<RenderImage> {
+async fn make_skeleton(color: u32, animated: bool) -> Arc<RenderImage> {
     let [red, green, blue, alpha] = color.to_be_bytes();
     let ease = bounce(ease_in_out);
     let delay =
         Delay::from_saturating_duration(Duration::from_millis(u64::from(SKELETON_FRAME_MS)));
     let frames = (0..SKELETON_CYCLE_MS)
         .step_by(SKELETON_FRAME_MS as usize)
-        .map(|elapsed| {
-            let progress = elapsed as f32 / SKELETON_CYCLE_MS as f32;
+        .filter_map(|elapsed| {
+            if elapsed > 0 && !animated {
+                return None;
+            }
+            let progress = if animated {
+                elapsed as f32 / SKELETON_CYCLE_MS as f32
+            } else {
+                0.
+            };
             let opacity = 1.0 - ease(progress) * 0.5;
             let fill = image::Rgba([blue, green, red, (f32::from(alpha) * opacity).round() as u8]);
             let pixels = skeleton_pixels(fill);
-            Frame::from_parts(pixels, 0, 0, delay)
+            Some(Frame::from_parts(pixels, 0, 0, delay))
         });
     Arc::new(RenderImage::new(frames.collect::<Vec<_>>()))
 }

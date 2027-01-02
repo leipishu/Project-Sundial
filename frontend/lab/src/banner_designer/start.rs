@@ -6,9 +6,9 @@ use super::widgets::{banner_preview, color_swatch};
 use crate::i18n::tr;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, Context, DesignIcon, Div, FontWeight, Icon, PageLayout, SurfaceLevels,
-    div, h_flex, library, page_scroll, primary_button, px, secondary_button, square_icon_button,
-    v_flex,
+    ActiveTheme, AnyElement, Context, DesignIcon, Div, EmptyState, FontWeight, Icon, PageLayout,
+    SurfaceLevels, div, h_flex, library, page_scroll, primary_button, px, secondary_button,
+    square_icon_button, v_flex,
 };
 
 impl BannerDesigner {
@@ -21,58 +21,29 @@ impl BannerDesigner {
         page_scroll("banner-designer-start", body).into_any_element()
     }
 
-    fn empty_state(&self, cx: &Context<'_, Self>) -> Div {
-        let surfaces = SurfaceLevels::current(cx);
-        v_flex()
-            .w_full()
-            .items_center()
-            .gap_3()
-            .rounded_xl()
-            .border_1()
-            .border_color(surfaces.border)
-            .bg(surfaces.card)
-            .py(px(44.))
-            .px_6()
-            .child(
-                Icon::new(DesignIcon::Palette)
-                    .size(px(28.))
-                    .text_color(cx.theme().muted_foreground),
-            )
-            .child(
-                div()
-                    .text_xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr(cx, "banner-designer.empty.heading")),
-            )
-            .child(
-                div()
-                    .max_w(px(440.))
-                    .text_center()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(cx, "banner-designer.empty.description")),
-            )
-            .child(
-                h_flex()
-                    .pt_2()
-                    .gap_2()
-                    .child(
-                        primary_button("banner-create", false, cx)
-                            .icon(DesignIcon::Plus)
-                            .label(tr(cx, "banner-designer.create"))
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.show_create(window, cx)),
-                            ),
-                    )
-                    .child(
-                        secondary_button("banner-import", false, cx)
-                            .icon(DesignIcon::Download)
-                            .label(tr(cx, "banner-designer.import"))
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.show_import(window, cx)),
-                            ),
-                    ),
-            )
+    fn empty_state(&self, cx: &Context<'_, Self>) -> EmptyState {
+        axlauncher_ui::empty_state(
+            Icon::new(DesignIcon::Palette),
+            tr(cx, "banner-designer.empty.heading"),
+            tr(cx, "banner-designer.empty.description"),
+        )
+        .framed(cx)
+        .action(
+            h_flex()
+                .gap_2()
+                .child(
+                    primary_button("banner-create", false, cx)
+                        .icon(DesignIcon::Plus)
+                        .label(tr(cx, "banner-designer.create"))
+                        .on_click(cx.listener(|this, _, window, cx| this.show_create(window, cx))),
+                )
+                .child(
+                    secondary_button("banner-import", false, cx)
+                        .icon(DesignIcon::Download)
+                        .label(tr(cx, "banner-designer.import"))
+                        .on_click(cx.listener(|this, _, window, cx| this.show_import(window, cx))),
+                ),
+        )
     }
 
     fn recent_section(&self, cx: &Context<'_, Self>) -> Div {

@@ -6,8 +6,8 @@ use crate::features::{SettingsSection as Section, settings_groups, spec};
 use crate::i18n::tr;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Button, Context, Div, Entity, FontWeight, Icon, InputEvent,
-    InputState, IntoElement, PageLayout, SurfaceLevels, Window, div, h_flex,
+    ActiveTheme, AnyElement, App, Button, Context, DesignIcon, Div, EmptyState, Entity, FontWeight,
+    Icon, InputEvent, InputState, IntoElement, PageLayout, SurfaceLevels, Window, div, h_flex,
     library::{self, Tone, button},
     page_scroll, px, search_input, settings_disclosure, settings_transition, v_flex,
 };
@@ -128,13 +128,10 @@ impl RootView {
             .child(sidebar)
             .child(match current {
                 Some(section) => self.settings_details(section, layout, window, cx),
-                None => v_flex()
-                    .flex_1()
-                    .items_center()
-                    .justify_center()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(cx, "settings.no-results")),
+                None => v_flex().flex_1().justify_center().child(
+                    EmptyState::no_description(DesignIcon::Search, tr(cx, "settings.no-results"))
+                        .compact(),
+                ),
             })
     }
 

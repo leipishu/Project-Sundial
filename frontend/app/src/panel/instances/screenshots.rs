@@ -7,8 +7,8 @@ use axlauncher_core::desktop::instance_queries::screenshots::{self, Gallery, Scr
 use axlauncher_core::desktop::{bootstrap::DataRoot, events::DesktopEvents};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, Context, DesignIcon, Div, Entity, FontWeight, Icon, InputEvent, InputState,
-    IntoElement, Label, PageLayout, Render, Task, VirtualListScrollHandle, Window, div, h_flex,
+    ActiveTheme, App, Context, DesignIcon, Div, Entity, InputEvent, InputState, IntoElement, Label,
+    PageLayout, Render, Task, VirtualListScrollHandle, Window, div, empty_state, h_flex,
     library::{self, Tone, button},
     px, v_flex,
 };
@@ -221,35 +221,16 @@ impl Screenshots {
     }
 
     fn empty_state(cx: &App) -> Div {
-        let muted = cx.theme().muted_foreground;
         v_flex()
             .absolute()
             .inset_0()
-            .items_center()
             .justify_center()
-            .child(
-                v_flex()
-                    .debug_selector(|| "screenshots.empty".into())
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        Icon::new(DesignIcon::Images)
-                            .size(px(40.))
-                            .text_color(muted),
-                    )
-                    .child(
-                        div()
-                            .mt_1()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(tr(cx, "screenshots.empty")),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(muted)
-                            .child(tr(cx, "screenshots.empty-hint")),
-                    ),
-            )
+            .debug_selector(|| "screenshots.empty".into())
+            .child(empty_state(
+                DesignIcon::Images,
+                tr(cx, "screenshots.empty"),
+                tr(cx, "screenshots.empty-hint"),
+            ))
     }
 
     fn screenshot_filters(&self, cx: &Context<'_, Self>) -> Div {

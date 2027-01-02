@@ -40,7 +40,10 @@ impl RootView {
         }
         let id = axlauncher_ui::ElementId::Name(format!("home-art:{}", path.display()).into());
         let progress = Presence::new(id, true)
-            .transition(Transition::new(axlauncher_ui::motion::SWAP_DURATION))
+            .transition(
+                Transition::new(axlauncher_ui::motion::SWAP_DURATION)
+                    .easing(axlauncher_ui::motion::EASY_EASE),
+            )
             .sample(window, cx)
             .progress;
         if progress < 1. && !axlauncher_ui::mode::reduced_motion(cx) {
@@ -52,7 +55,10 @@ impl RootView {
 
     fn foreground_opacity(window: &mut Window, cx: &mut Context<'_, Self>) -> f32 {
         Presence::new("home-foreground", true)
-            .transition(Transition::new(axlauncher_ui::motion::FADE_DURATION))
+            .transition(
+                Transition::new(axlauncher_ui::motion::FADE_DURATION)
+                    .easing(axlauncher_ui::motion::DECELERATE_MID),
+            )
             .sample(window, cx)
             .progress
     }

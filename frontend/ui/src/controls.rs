@@ -9,6 +9,7 @@ mod file_picker;
 mod focus;
 mod input;
 mod select;
+mod states;
 mod toggle;
 mod toolbar;
 mod tooltip;
@@ -27,6 +28,7 @@ pub(crate) use input::menu_search_box;
 pub use input::{TextField, search_input, text_input};
 use select::SelectSurface;
 pub use select::{Select, SelectEvent, SelectState};
+pub use states::{EmptyState, Notice, NoticeKind, empty_state, notice};
 pub use toggle::{CheckboxState, QuietSwitch, quiet_checkbox, quiet_row_checkbox};
 pub use toolbar::{
     detail_header_surface, detail_header_title, detail_toolbar_surface, toolbar_divider,
@@ -110,6 +112,8 @@ pub fn add_button(id: impl Into<ElementId>, emphasized: bool, added: bool, cx: &
         .small()
         .h(tokens::SELECT_HEIGHT)
         .rounded(tokens::CONTROL_RADIUS)
+        .ps(tokens::SELECT_START, cx)
+        .pe(tokens::BUTTON_START, cx)
         .icon(if added {
             IconName::Check
         } else {
@@ -357,10 +361,12 @@ pub fn filter_button(id: impl Into<ElementId>, icon: impl Into<Icon>, cx: &App) 
     secondary_button(id, false, cx)
         .small()
         .h(tokens::SELECT_HEIGHT)
-        .ps(tokens::SELECT_END, cx)
-        .pe(tokens::SELECT_START, cx)
+        .ps(tokens::SELECT_START, cx)
+        .pe(tokens::BUTTON_START, cx)
+        .rounded(tokens::CONTROL_RADIUS)
         .text_size(tokens::SELECT_TEXT)
         .line_height(tokens::SELECT_LINE)
+        .font_weight(tokens::SELECT_WEIGHT)
         .icon(
             icon.into()
                 .text_color(Palette::current(cx).supporting_icon()),

@@ -12,6 +12,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const MIN_TIMER: std::time::Duration = Duration::from_millis(1);
+const ACTIVE_FRAME: std::time::Duration = Duration::from_millis(16);
+const IDLE_FRAME: std::time::Duration = Duration::from_millis(40);
+const TURN_DURATION: Duration = Duration::from_millis(380);
 
 const SLOT_COLUMN_SPACE: axlauncher_ui::Pixels = px(96.);
 
@@ -81,11 +84,11 @@ impl Studio {
             return;
         }
         let interval = if self.turn.is_some() || self.drag.is_some() {
-            16
+            ACTIVE_FRAME
         } else {
-            40
+            IDLE_FRAME
         };
-        let remaining = Duration::from_millis(interval).saturating_sub(self.clock.elapsed());
+        let remaining = interval.saturating_sub(self.clock.elapsed());
         let delay = cx.background_executor().timer(remaining.max(MIN_TIMER));
         self.wake = Some(cx.spawn(async move |view, cx| {
             delay.await;
@@ -114,9 +117,9 @@ impl Studio {
         let t = if reduced {
             1.
         } else {
-            (turn.start.elapsed().as_secs_f32() / 0.38).min(1.)
+            (turn.start.elapsed().as_secs_f32() / TURN_DURATION.as_secs_f32()).min(1.)
         };
-        self.orbit.yaw = turn.from + turn.angle * (1. - (1. - t).powi(3));
+        self.orbit.yaw = turn.from + turn.angle * axlauncher_ui::motion::ease_out(t);
         if t >= 1. {
             self.turn = None;
         }

@@ -21,7 +21,7 @@ pub const EXIT_DURATION: Duration = Duration::from_millis(160);
 pub const SWAP_DURATION: Duration = Duration::from_millis(180);
 pub const FADE_DURATION: Duration = Duration::from_millis(100);
 
-fn ease_out(delta: f32) -> f32 {
+pub fn ease_out(delta: f32) -> f32 {
     1. - (1. - delta).powi(4)
 }
 

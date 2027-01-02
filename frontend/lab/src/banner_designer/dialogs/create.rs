@@ -9,9 +9,9 @@ use axlauncher_core::desktop::banner_designer::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Context, DesignIcon, DialogFooter, Div, FontWeight, Icon,
-    QuietDialog, SurfaceLevels, WeakEntity, Window, div, open_quiet_dialog, primary_button, px,
-    search_input, v_flex,
+    ActiveTheme, AnyElement, App, Context, DesignIcon, DialogFooter, Div, EmptyState, FontWeight,
+    Icon, IconName, QuietDialog, SurfaceLevels, WeakEntity, Window, div, open_quiet_dialog,
+    primary_button, px, search_input, v_flex,
 };
 
 impl BannerDesigner {
@@ -142,16 +142,12 @@ impl BannerDesigner {
         let mut col = v_flex().gap_3().children(groups);
         if !any {
             col = col.child(
-                div()
-                    .rounded_md()
-                    .border_1()
-                    .border_dashed()
-                    .border_color(cx.theme().border)
-                    .p_4()
-                    .text_center()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(cx, "banner-designer.create.preset-empty")),
+                EmptyState::no_description(
+                    Icon::new(IconName::Search),
+                    tr(cx, "banner-designer.create.preset-empty"),
+                )
+                .compact()
+                .framed(cx),
             );
         }
         col

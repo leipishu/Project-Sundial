@@ -10,10 +10,10 @@ use axlauncher_core::desktop::rooms::{self, Failure, Invite, Node, Phase, Reques
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
     ActiveTheme, Anchor, AnyElement, AnyWindowHandle, App, AppContext, Button, Context, DesignIcon,
-    Disableable, Entity, FontWeight, Icon, InputEvent, InputState, IntoElement, PageLayout,
-    QuietTabs, ScrollHandle, Window, div, h_flex,
+    Disableable, Entity, FontWeight, Icon, InputEvent, InputState, IntoElement, NoticeKind,
+    PageLayout, QuietTabs, ScrollHandle, Window, div, h_flex,
     library::{self, Tone, button},
-    page_scroll, quiet_dropdown, text_input, v_flex,
+    notice, page_scroll, quiet_dropdown, text_input, v_flex,
 };
 use std::{num::NonZeroU16, path::PathBuf};
 
@@ -292,18 +292,10 @@ impl RoomsPanel {
                     .filter(|err| *err != Failure::Cleanup || self.provider == Provider::Sakura),
                 |col, err| {
                     col.child(
-                        h_flex()
-                            .debug_selector(|| "room-error".into())
-                            .gap_2()
-                            .text_sm()
-                            .text_color(cx.theme().danger)
-                            .child(Icon::new(DesignIcon::CircleAlert).size_4().flex_shrink_0())
-                            .child(
-                                div()
-                                    .min_w_0()
-                                    .flex_1()
-                                    .child(tr(cx, Self::room_error(err))),
-                            ),
+                        div().debug_selector(|| "room-error".into()).child(
+                            notice(NoticeKind::Danger, tr(cx, Self::room_error(err)))
+                                .icon(DesignIcon::CircleAlert),
+                        ),
                     )
                 },
             )

@@ -6,10 +6,10 @@ use std::collections::BTreeSet;
 use axlauncher_core::desktop::content::{ContentPlan, ResourceKind, UnresolvedReason};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    AnyElement, Button, ButtonVariants, Checkbox, Context, DesignIcon, Disableable, Icon,
-    IntoElement, Label, checkout_action, checkout_card, checkout_heading, checkout_note,
+    AnyElement, Button, ButtonVariants, CheckboxState, Context, DesignIcon, Disableable, Icon,
+    IntoElement, Label, Window, checkout_action, checkout_card, checkout_heading, checkout_note,
     checkout_row, checkout_summary, checkout_summary_line, checkout_target, checkout_total, h_flex,
-    v_flex,
+    quiet_checkbox, v_flex,
 };
 
 use super::super::rows::requested_root;
@@ -18,11 +18,11 @@ use crate::byte_size::byte_size;
 use crate::i18n::{interpolate, tr};
 
 impl Review {
-    pub(super) fn summary(&self, cx: &mut Context<'_, Self>) -> AnyElement {
+    pub(super) fn summary(&self, window: &mut Window, cx: &mut Context<'_, Self>) -> AnyElement {
         v_flex()
             .gap_5()
             .child(self.target_section(cx))
-            .child(self.totals(cx))
+            .child(self.totals(window, cx))
             .children(self.status(cx))
             .child(checkout_note(tr(cx, "content-cart.effect-note"), cx))
             .into_any_element()
@@ -65,7 +65,7 @@ impl Review {
             + plan.enables().count()
     }
 
-    fn totals(&self, cx: &mut Context<'_, Self>) -> AnyElement {
+    fn totals(&self, window: &mut Window, cx: &mut Context<'_, Self>) -> AnyElement {
         let plan = self.plan.as_ref();
         let added = plan.map_or(0, |plan| self.added_dependencies(plan));
         let files = plan.map_or(0, |plan| plan.installs().count());
@@ -97,7 +97,7 @@ impl Review {
                 cx,
             ))
             .when(self.has_alpha(), |summary| {
-                summary.child(self.alpha_confirmation(cx))
+                summary.child(self.alpha_confirmation(window, cx))
             })
             .child(
                 h_flex()
@@ -116,15 +116,28 @@ impl Review {
             .into_any_element()
     }
 
-    fn alpha_confirmation(&self, cx: &Context<'_, Self>) -> Checkbox {
-        Checkbox::new("content-cart-alpha")
-            .label(tr(cx, "content-cart.confirm-alpha"))
-            .checked(self.alpha_confirmed)
-            .disabled(self.state != State::Ready)
-            .on_click(cx.listener(|view, checked: &bool, _, cx| {
-                view.alpha_confirmed = *checked;
-                cx.notify();
-            }))
+    fn alpha_confirmation(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) -> impl IntoElement + use<> {
+        let listener = cx.listener(|view, state: &CheckboxState, _, cx| {
+            view.alpha_confirmed = *state == CheckboxState::Checked;
+            cx.notify();
+        });
+        quiet_checkbox(
+            "content-cart-alpha",
+            tr(cx, "content-cart.confirm-alpha"),
+            if self.alpha_confirmed {
+                CheckboxState::Checked
+            } else {
+                CheckboxState::Unchecked
+            },
+            self.state != State::Ready,
+            window,
+            cx,
+        )
+        .on_change(move |state, _, window, cx| listener(&state, window, cx))
     }
 
     fn primary_action(&self, cx: &mut Context<'_, Self>) -> Button {

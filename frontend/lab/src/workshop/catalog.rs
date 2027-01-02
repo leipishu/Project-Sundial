@@ -3,8 +3,8 @@
 
 use super::*;
 use axlauncher_ui::{
-    ActiveTheme, DesignIcon, Disableable, Div, IconName, div, h_flex, img, library, prelude::*, px,
-    search_input, secondary_button, square_icon_button, v_flex,
+    ActiveTheme, DesignIcon, Disableable, Div, EmptyState, Icon, IconName, div, h_flex, img,
+    library, prelude::*, px, search_input, secondary_button, square_icon_button, v_flex,
 };
 impl Workshop {
     pub(super) fn files(&self, cx: &Context<'_, Self>) -> Div {
@@ -31,7 +31,13 @@ impl Workshop {
             })
             .collect::<Vec<_>>();
         if rows.is_empty() {
-            return col.child(tr(cx, "workshop.empty"));
+            return col.child(
+                EmptyState::no_description(
+                    Icon::new(DesignIcon::FileBox),
+                    tr(cx, "workshop.empty"),
+                )
+                .compact(),
+            );
         }
         col = col.child(self.paging(rows.len(), cx));
         for (i, (path, (_, label))) in rows.into_iter().skip(self.page * 12).take(12).enumerate() {
@@ -54,7 +60,10 @@ impl Workshop {
             .filter(|name| name.to_lowercase().contains(query))
             .collect::<std::collections::BTreeSet<_>>();
         if names.is_empty() {
-            return col.child(tr(cx, "workshop.empty"));
+            return col.child(
+                EmptyState::no_description(Icon::new(DesignIcon::Boxes), tr(cx, "workshop.empty"))
+                    .compact(),
+            );
         }
         col = col.child(self.paging(names.len(), cx));
         for (i, name) in names.into_iter().skip(self.page * 12).take(12).enumerate() {
@@ -124,7 +133,13 @@ impl Workshop {
         });
         col = col.child(self.paging(rows.len(), cx));
         if rows.is_empty() {
-            return col.child(tr(cx, "workshop.no-match"));
+            return col.child(
+                EmptyState::no_description(
+                    Icon::new(IconName::Search),
+                    tr(cx, "workshop.no-match"),
+                )
+                .compact(),
+            );
         }
         for (i, (state, count)) in rows.into_iter().skip(self.page * 12).take(12).enumerate() {
             col = col.child(Self::material_row(

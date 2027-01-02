@@ -8,9 +8,9 @@ use axlauncher_core::desktop::banner_designer::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, AsyncApp, Context, DesignIcon, DialogFooter, Div, QuietDialog, WeakEntity,
-    Window, WindowExt, choose_file, div, h_flex, open_quiet_dialog, primary_button, px,
-    quiet_textarea, relative, secondary_button, v_flex,
+    ActiveTheme, App, AsyncApp, Context, DesignIcon, DialogFooter, Div, NoticeKind, QuietDialog,
+    WeakEntity, Window, WindowExt, choose_file, div, h_flex, notice, open_quiet_dialog,
+    primary_button, px, quiet_textarea, relative, secondary_button, v_flex,
 };
 
 impl BannerDesigner {
@@ -163,12 +163,10 @@ impl BannerDesigner {
                 ),
             );
         if let Some(message) = &this.import_error {
-            body = body.child(
-                div()
-                    .text_sm()
-                    .text_color(cx.theme().danger)
-                    .child(BannerDesigner::import_error_text(message.clone(), cx)),
-            );
+            body = body.child(notice(
+                NoticeKind::Danger,
+                BannerDesigner::import_error_text(message.clone(), cx),
+            ));
         }
         body
     }

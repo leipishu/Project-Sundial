@@ -3,9 +3,9 @@
 
 use super::*;
 use axlauncher_ui::{
-    ActiveTheme, DesignIcon, Div, ExternalPaths, FontWeight, Icon, IconName, PageLayout, Render,
-    Sizable, SurfaceLevels, div, h_flex, kit::component::spinner::Spinner, prelude::*, px,
-    quiet_slider, square_icon_button, v_flex,
+    ActiveTheme, DesignIcon, Div, ExternalPaths, FontWeight, Icon, IconName, NoticeKind,
+    PageLayout, Render, Sizable, SurfaceLevels, div, h_flex, kit::component::spinner::Spinner,
+    notice, prelude::*, px, quiet_slider, square_icon_button, v_flex,
 };
 
 impl Workshop {
@@ -214,16 +214,13 @@ impl Workshop {
 }
 impl Workshop {
     fn error_row(e: String, layout: PageLayout, cx: &Context<'_, Self>) -> Div {
-        h_flex()
+        let close = action("workshop.close", false, cx).on_click(cx.listener(|this, _, _, cx| {
+            this.error = None;
+            cx.notify();
+        }));
+        div()
             .px(layout.inset())
-            .gap_2()
-            .child(div().flex_1().text_sm().child(e))
-            .child(
-                action("workshop.close", false, cx).on_click(cx.listener(|this, _, _, cx| {
-                    this.error = None;
-                    cx.notify();
-                })),
-            )
+            .child(notice(NoticeKind::Danger, e).action(close))
     }
 }
 

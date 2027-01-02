@@ -31,7 +31,8 @@ impl axlauncher_ui::RenderOnce for QuickRow {
         let amount = motion
             .sample(
                 f32::from(*hover.read(cx)),
-                Transition::new(axlauncher_ui::motion::HOVER_DURATION),
+                Transition::new(axlauncher_ui::motion::HOVER_DURATION)
+                    .easing(axlauncher_ui::motion::EASE_MOVE),
                 window,
                 cx,
             )

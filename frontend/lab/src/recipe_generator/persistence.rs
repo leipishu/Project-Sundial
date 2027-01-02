@@ -5,8 +5,7 @@ use super::*;
 use axlauncher_core::desktop::recipe_generator::{self, RecipeGeneratorError};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, Div, Label, PageLayout, Stateful, SurfaceLevels, h_flex,
-    primary_button, v_flex,
+    AnyElement, Div, NoticeKind, PageLayout, Stateful, div, h_flex, notice, primary_button, v_flex,
 };
 use std::collections::VecDeque;
 
@@ -89,21 +88,12 @@ impl RecipeGenerator {
         &self,
         message: String,
         layout: PageLayout,
-        cx: &Context<'_, Self>,
+        _cx: &Context<'_, Self>,
     ) -> AnyElement {
-        let levels = SurfaceLevels::current(cx);
-        h_flex()
+        div()
             .mx(layout.inset())
             .mb_2()
-            .px_3()
-            .py_2()
-            .gap_2()
-            .rounded_md()
-            .border_1()
-            .border_color(levels.border)
-            .bg(levels.raised)
-            .text_sm()
-            .child(Label::new(message).text_color(cx.theme().danger))
+            .child(notice(NoticeKind::Danger, message))
             .into_any_element()
     }
 

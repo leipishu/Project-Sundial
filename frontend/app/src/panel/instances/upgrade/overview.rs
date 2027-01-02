@@ -6,7 +6,8 @@ use crate::i18n::tr;
 use axlauncher_core::desktop::data::GameSelection;
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, DesignIcon, Div, FontWeight, Icon, div, h_flex, library, px, v_flex,
+    ActiveTheme, App, DesignIcon, Div, FontWeight, Icon, Notice, NoticeKind, div, h_flex, library,
+    px, v_flex,
 };
 
 impl UpgradeEditor {
@@ -60,20 +61,11 @@ pub(super) fn target_label(game: &GameSelection, cx: &App) -> String {
     format!("{version} · {loader} {build}")
 }
 
-pub(super) fn notice(message: String, error: bool, cx: &App) -> Div {
-    let color = if error {
-        cx.theme().danger
+pub(super) fn notice(message: String, error: bool) -> Notice {
+    let kind = if error {
+        NoticeKind::Danger
     } else {
-        cx.theme().warning
+        NoticeKind::Warning
     };
-    h_flex()
-        .gap_2()
-        .w_full()
-        .flex_shrink_0()
-        .p_3()
-        .rounded_lg()
-        .bg(color.opacity(0.09))
-        .text_color(color)
-        .child(Icon::new(DesignIcon::TriangleAlert).size(px(16.)))
-        .child(div().min_w_0().flex_1().text_sm().child(message))
+    axlauncher_ui::notice(kind, message)
 }

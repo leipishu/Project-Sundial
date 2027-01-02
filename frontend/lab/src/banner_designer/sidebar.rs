@@ -6,8 +6,8 @@ use crate::i18n::{tr, tr_args};
 use axlauncher_core::desktop::banner_designer::{BannerDesign, MAX_BANNER_LAYERS};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, App, Context, DesignIcon, Div, FontWeight, SurfaceLevels, TagKind, canvas, div,
-    h_flex, primary_button, px, secondary_button, tag, v_flex,
+    ActiveTheme, App, Context, DesignIcon, Div, EmptyState, FontWeight, Icon, SurfaceLevels,
+    TagKind, canvas, div, h_flex, primary_button, px, secondary_button, tag, v_flex,
 };
 
 impl BannerDesigner {
@@ -150,7 +150,6 @@ impl BannerDesigner {
     }
 
     fn layers_section(this: &Self, design: &BannerDesign, cx: &Context<'_, Self>) -> Div {
-        let surfaces = SurfaceLevels::current(cx);
         let at_limit = design.at_layer_limit();
         let max = MAX_BANNER_LAYERS.to_string();
         let count = design.layers.len().to_string();
@@ -172,7 +171,7 @@ impl BannerDesigner {
                 .relative()
                 .flex_1()
                 .min_h_0()
-                .child(Self::empty_layers(surfaces, cx));
+                .child(Self::empty_layers(cx));
             return v_flex().flex_1().min_h_0().child(header).child(area);
         }
         let bounds = this.layer_bounds.clone();
@@ -192,18 +191,14 @@ impl BannerDesigner {
 }
 
 impl BannerDesigner {
-    fn empty_layers(surfaces: SurfaceLevels, cx: &Context<'_, Self>) -> Div {
+    fn empty_layers(cx: &Context<'_, Self>) -> Div {
         div().px_3().pb_3().child(
-            div()
-                .rounded_md()
-                .border_1()
-                .border_dashed()
-                .border_color(surfaces.border)
-                .p_4()
-                .text_center()
-                .text_xs()
-                .text_color(cx.theme().muted_foreground)
-                .child(tr(cx, "banner-designer.layers.empty")),
+            EmptyState::no_description(
+                Icon::new(DesignIcon::Layers),
+                tr(cx, "banner-designer.layers.empty"),
+            )
+            .compact()
+            .framed(cx),
         )
     }
 }

@@ -9,8 +9,8 @@ use axlauncher_core::desktop::banner_designer::{
 };
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, DesignIcon, Div, FontWeight, Icon, QuietSwitch, SurfaceLevels,
-    WeakEntity, div, h_flex, px, v_flex,
+    ActiveTheme, AnyElement, App, DesignIcon, Div, EmptyState, FontWeight, Icon, QuietSwitch,
+    SurfaceLevels, WeakEntity, div, h_flex, px, v_flex,
 };
 
 impl BannerDesigner {
@@ -141,18 +141,15 @@ impl BannerDesigner {
         view: WeakEntity<Self>,
         cx: &App,
     ) -> Div {
-        let surfaces = SurfaceLevels::current(cx);
         if usage.is_empty() {
-            return div()
-                .rounded_md()
-                .border_1()
-                .border_dashed()
-                .border_color(surfaces.border)
-                .p_4()
-                .text_center()
-                .text_xs()
-                .text_color(cx.theme().muted_foreground)
-                .child(tr(cx, "banner-designer.replace-color.empty"));
+            return div().child(
+                EmptyState::no_description(
+                    Icon::new(DesignIcon::Paintbrush),
+                    tr(cx, "banner-designer.replace-color.empty"),
+                )
+                .compact()
+                .framed(cx),
+            );
         }
         let mut list = v_flex().gap(px(6.));
         for row in usage {

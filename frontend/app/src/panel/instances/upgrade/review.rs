@@ -237,17 +237,11 @@ fn description(item: &InstanceUpgradeMod, cx: &App) -> String {
 fn empty(label: &'static str, cx: &App) -> Div {
     v_flex()
         .flex_1()
-        .items_center()
         .justify_center()
-        .gap_3()
-        .text_sm()
-        .text_color(cx.theme().muted_foreground)
-        .child(
-            Icon::new(DesignIcon::CircleCheck)
-                .size(px(30.))
-                .text_color(cx.theme().success),
-        )
-        .child(label)
+        .child(axlauncher_ui::EmptyState::no_description(
+            DesignIcon::CircleCheck,
+            tr(cx, label),
+        ))
 }
 fn disable_key(reason: InstanceUpgradeModReason) -> &'static str {
     match reason {

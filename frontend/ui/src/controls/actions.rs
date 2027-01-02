@@ -26,7 +26,11 @@ pub fn icon_label_inset() -> crate::Pixels {
 
 pub fn button(id: impl Into<ElementId>, tone: Tone, cx: &App) -> Button {
     let button = match tone {
-        Tone::Primary => return crate::primary_button(id, false, cx).icon_size(LEADING_ICON),
+        Tone::Primary => {
+            return crate::primary_button(id, false, cx)
+                .icon_size(LEADING_ICON)
+                .rounded(crate::tokens::CONTROL_RADIUS);
+        }
         Tone::Plain => Button::new(id)
             .ghost()
             .text_color(cx.theme().muted_foreground),
@@ -53,6 +57,7 @@ pub fn button(id: impl Into<ElementId>, tone: Tone, cx: &App) -> Button {
     };
     button
         .h(crate::BUTTON_HEIGHT)
+        .rounded(crate::tokens::CONTROL_RADIUS)
         .px(BUTTON_INSET)
         .content_gap(LABEL_GAP)
         .icon_size(LEADING_ICON)

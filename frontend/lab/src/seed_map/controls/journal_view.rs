@@ -6,8 +6,8 @@ use crate::i18n::tr;
 use axlauncher_core::desktop::seed_history::{SavedMarker, SeedEntry, SeedSource};
 use axlauncher_ui::prelude::*;
 use axlauncher_ui::{
-    ActiveTheme, AnyElement, App, Context, DesignIcon, Label, ScrollableElement, SurfaceLevels,
-    TagKind, code_tag, div, h_flex, px, quiet_popover_at, rgb, secondary_button,
+    ActiveTheme, AnyElement, App, Context, DesignIcon, EmptyState, Icon, Label, ScrollableElement,
+    SurfaceLevels, TagKind, code_tag, div, h_flex, px, quiet_popover_at, rgb, secondary_button,
     square_icon_button, tag, v_flex,
 };
 
@@ -65,11 +65,11 @@ impl SeedMap {
             .overflow_y_scrollbar();
         if self.history.entries.is_empty() {
             body = body.child(
-                Label::new(tr(cx, "seed-map.history-empty"))
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .py_5()
-                    .text_center(),
+                EmptyState::no_description(
+                    Icon::new(DesignIcon::Clock),
+                    tr(cx, "seed-map.history-empty"),
+                )
+                .compact(),
             );
         }
         for (index, entry) in self.history.entries.iter().enumerate() {
