@@ -171,7 +171,7 @@ impl Palette {
         let elevation = shadow(self.colors().menu_shadow_far, 16., 40., 0.);
         match self {
             Self::Dark => {
-                let [edge, top] = inner_edges(0xFFFFFF1C, 0xFFFFFF09);
+                let [edge, top] = control_edges();
                 vec![elevation, edge, top]
             }
             Self::Light => vec![elevation, shadow(0x141C2514, 2., 6., 0.)],

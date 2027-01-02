@@ -13,7 +13,7 @@ fn dark_menu_elevation_combines_one_drop_shadow_with_inner_highlights() {
     assert_eq!(shadows[0].blur_radius, px(20.));
     assert!(shadows[1..].iter().all(|shadow| shadow.inset));
     assert_eq!(shadows[1].spread_radius, px(1.));
-    assert_eq!(shadows[1].color, rgba(0xFFFFFF1C).into());
+    assert_eq!(shadows[1].color, rgba(0xFFFFFF0A).into());
     assert_eq!(shadows[2].offset.y, px(1.));
 }
 
